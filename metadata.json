@@ -1,0 +1,7 @@
+{
+  "name": "TAPSA MUHAS Portal",
+  "description": "Official portal of the Tanzania Pharmaceutical Students' Association - MUHAS Chapter, featuring lecture notes, books, news, events, gallery, and admin management.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1E7B1E;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #005307;
+  --color-dark-green: #14532D;
+  --color-on-dark-green: #FFFFFF;
+  --color-on-dark-green-muted: #BBF7D0;
+  --color-mint: #F0FDF4;
+  --color-on-mint: #14532D;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #14532D;
+  --color-surface-variant: #F0FDF4;
+  --color-on-surface-variant: #475569;
+  --color-link-blue: #0369A1;
+  --color-on-link-blue: #FFFFFF;
+  --color-body-grey: #475569;
+  --color-outline: #BBF7D0;
+  --color-outline-strong: #4AA342;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 28s linear infinite;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
