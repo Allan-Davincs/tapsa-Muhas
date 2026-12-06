@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu } from 'lucide-react';
+import { Minus, Plus, Menu } from 'lucide-react';
 
 interface HeaderDesktopProps {
   onOpenMobileDrawer: () => void;
@@ -77,7 +77,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
               className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <span>About</span>
-              <ChevronDown className={`w-4 h-4 transition-transform ${aboutOpen ? 'rotate-180' : ''}`} />
+              {aboutOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
             </button>
             {aboutOpen && (
               <div className="absolute top-full left-0 mt-2 w-56 bg-surface border border-outline rounded-md shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
@@ -118,7 +118,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
               className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <span>Publication</span>
-              <ChevronDown className={`w-4 h-4 transition-transform ${pubOpen ? 'rotate-180' : ''}`} />
+              {pubOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
             </button>
             {pubOpen && (
               <div className="absolute top-full left-0 mt-2 w-56 bg-surface border border-outline rounded-md shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">

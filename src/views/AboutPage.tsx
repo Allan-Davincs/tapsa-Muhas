@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Compass, Target, BookOpen } from 'lucide-react';
+import { Compass, Target, BookOpen } from 'lucide-react';
 
 const sections = [
   { id: 'story', label: 'Our Story' },
@@ -113,8 +113,8 @@ export const AboutPage: React.FC = () => {
         <section className="flex flex-col justify-between gap-5 border-t border-outline pt-8 sm:flex-row sm:items-center">
           <div><h2 className="font-display text-xl font-bold text-forest-950">Explore the chapter</h2><p className="mt-1 text-sm text-body-grey">View the leadership directory or read the governing document.</p></div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/about/leadership" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 font-bold text-white hover:bg-primary-hover">Leadership <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link href="/about/constitution" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline bg-white px-5 font-bold text-forest-950 hover:bg-mint">Constitution <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/about/leadership" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 font-bold text-white hover:bg-primary-hover">Leadership</Link>
+            <Link href="/about/constitution" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline bg-white px-5 font-bold text-forest-950 hover:bg-mint">Constitution</Link>
           </div>
         </section>
       </div>

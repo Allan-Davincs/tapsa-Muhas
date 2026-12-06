@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { HeaderDesktop } from './HeaderDesktop';
 import { HeaderDrawerMobile } from './HeaderDrawerMobile';
 import { Footer } from './Footer';
+import { HomeMotionProvider } from '../home/HomeMotion';
 
 export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -33,6 +34,7 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   }, [isHome]);
 
   return (
+    <HomeMotionProvider>
     <div data-home-navigation={isHome} data-hero-behind-header={isHome && heroBehindHeader} className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-dark-green">
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <HeaderDesktop onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
@@ -44,7 +46,8 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
         <div key={pathname} className="page-transition">{children}</div>
       </main>
-      <Footer />
+      <Footer showMotionSetting={isHome} />
     </div>
+    </HomeMotionProvider>
   );
 };

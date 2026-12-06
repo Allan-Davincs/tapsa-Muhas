@@ -61,7 +61,9 @@ The console admits only the verified Google account `tapsamuhas2019@gmail.com`.
 2. Enable the Google provider in Supabase and enter that Google client ID and client secret. In Google testing mode, add the approved account as a test user.
 3. In **Supabase → Authentication → URL Configuration**, add `http://localhost:3000/console-x/auth/callback` for local development and the corresponding HTTPS URL for production.
 4. In the app environment, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or the existing `SUPABASE_ANON_KEY`), `TAPSA_ADMIN_AUTH_ENABLED=true`, and `TAPSA_ADMIN_SESSION_SECRET` (64 random hex characters). Set `TAPSA_ADMIN_ORIGIN` to the public origin in production if a reverse proxy uses an internal origin.
-5. Visit `/console-x`, choose **Sign in with Google**, and verify the allowed account can enter, another account is denied, and signing out locks the console again.
+5. For Vercel, save the variables in the **Production** environment and redeploy. Use `TAPSA_ADMIN_ORIGIN=https://www.tapsamuhas.org` for the live site. The console sign-in page lists missing or invalid settings by name.
+
+6. Visit `/console-x`, choose **Sign in with Google**, and verify the allowed account can enter, another account is denied, and signing out locks the console again.
 
 R2 and direct database credentials are used separately from Google sign-in. Admin screens currently show sample records, and updates are local to the preview.
 

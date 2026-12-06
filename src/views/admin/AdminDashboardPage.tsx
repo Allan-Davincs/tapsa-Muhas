@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Users, Newspaper, FolderOpen, MessageSquare, ArrowUpRight, CheckCircle, Clock } from 'lucide-react';
+import { Users, Newspaper, FolderOpen, MessageSquare, CheckCircle, Clock } from 'lucide-react';
 import { sampleMembers, sampleNews, sampleResources, sampleFeedback } from '../../data/mockData';
 
 export const AdminDashboardPage: React.FC = () => {
@@ -20,7 +20,7 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
           <div className="text-3xl font-extrabold text-dark-green font-display">{sampleMembers.length}</div>
           <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-            <ArrowUpRight className="w-3.5 h-3.5" /> +12% this month
+            +12% this month
           </span>
         </div>
 

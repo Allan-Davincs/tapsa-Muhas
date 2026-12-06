@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { sampleResources } from '../data/mockData';
-import { ArrowLeft, BookOpen, Calendar, Download, ExternalLink, FileText, HardDrive, LockKeyhole, Share2 } from 'lucide-react';
+import { BookOpen, Calendar, Download, ExternalLink, FileText, HardDrive, LockKeyhole, Share2 } from 'lucide-react';
 import { BookmarkButton } from '../components/library/BookmarkButton';
 
 export const ResourceDetailPage: React.FC = () => {
@@ -61,7 +61,7 @@ export const ResourceDetailPage: React.FC = () => {
           <button type="button" onClick={shareWhatsApp} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-outline px-3 text-sm font-semibold text-forest-950 hover:bg-mint"><Share2 className="h-4 w-4" aria-hidden="true" />Share with WhatsApp</button>
           <a href={`mailto:tapsamuhas2019@gmail.com?subject=${encodeURIComponent(`Resource report: ${resource.title}`)}`} className="mt-3 inline-flex min-h-10 items-center text-xs font-semibold text-link-blue underline">Report a problem</a>
         </section>
-        <Link href="/publication/library#request-material-title" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link-blue hover:underline">Request a different material <ArrowLeft className="h-4 w-4 rotate-180" aria-hidden="true" /></Link>
+        <Link href="/publication/library#request-material-title" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link-blue hover:underline">Request a different material</Link>
       </aside>
     </div>
   </div>;

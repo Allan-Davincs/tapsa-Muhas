@@ -23,7 +23,7 @@ const slideshow = [
 
 export function HeroSlideshow() {
   const [frame, setFrame] = useState(0);
-  const { paused, reducedMotion, toggleMotion } = useHomeMotion();
+  const { paused, reducedMotion } = useHomeMotion();
   const active = frame % slideshow.length;
   const previous = frame > 0 ? (frame - 1) % slideshow.length : -1;
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -117,14 +117,5 @@ export function HeroSlideshow() {
           </Link>
       </div>
     </div>
-    {!reducedMotion && (
-      <button
-        type="button"
-        onClick={toggleMotion}
-        className="home-hero-motion-control absolute right-4 bottom-2 min-h-11 px-1 text-xs font-medium text-white/80 underline decoration-white/45 underline-offset-4 hover:text-white focus-visible:outline-white sm:right-7 sm:bottom-4"
-      >
-        {paused ? 'Play animation' : 'Stop animation'}
-      </button>
-    )}
   </section>;
 }

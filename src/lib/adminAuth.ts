@@ -20,25 +20,29 @@ export function isConsoleCookie(name: string) {
     name.startsWith(`${authCookie}.`) || name.startsWith(`${authCookie}-`);
 }
 
-function getConsoleConfig() {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.SUPABASE_ANON_KEY?.trim();
+function readConsoleConfig() {
+  const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.SUPABASE_ANON_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   const secret = process.env.TAPSA_ADMIN_SESSION_SECRET?.trim();
-  if (
-    process.env.TAPSA_ADMIN_AUTH_ENABLED !== 'true' ||
-    !url || !URL.canParse(url) || new URL(url).protocol !== 'https:' ||
-    !key || !/^(sb_publishable_|eyJ)/.test(key) ||
-    !secret || !/^[a-f0-9]{64}$/i.test(secret)
-  ) return null;
-  return { url, key, secret };
+  const issues: string[] = [];
+
+  if (process.env.TAPSA_ADMIN_AUTH_ENABLED?.trim() !== 'true') issues.push('TAPSA_ADMIN_AUTH_ENABLED must be true.');
+  if (!url || !URL.canParse(url) || new URL(url).protocol !== 'https:') issues.push('Set SUPABASE_URL to your HTTPS project URL.');
+  if (!key || !/^(sb_publishable_|eyJ)/.test(key)) issues.push('Set SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY to the project’s public key.');
+  if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) issues.push('Set TAPSA_ADMIN_SESSION_SECRET to 64 random hex characters.');
+
+  const config = !issues.length && url && key && secret ? { url, key, secret } : null;
+  return { config, issues };
 }
 
-export function isConsoleConfigured() {
-  return Boolean(getConsoleConfig());
+export function getConsoleSetupIssues() {
+  return readConsoleConfig().issues;
 }
 
 export function createConsoleClient(cookies: CookieMethodsServer) {
-  const config = getConsoleConfig();
+  const { config } = readConsoleConfig();
   if (!config) return null;
   return createServerClient(config.url, config.key, {
     cookieOptions: { ...consoleCookieOptions, name: authCookie },
@@ -62,7 +66,7 @@ export async function getConsoleIdentity(client: ConsoleClient) {
 }
 
 async function signingKey() {
-  const config = getConsoleConfig();
+  const { config } = readConsoleConfig();
   if (!config) return null;
   return crypto.subtle.importKey('raw', encoder.encode(config.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }

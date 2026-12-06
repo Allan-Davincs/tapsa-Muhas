@@ -1,30 +1,31 @@
-"use client";
+'use client';
 
-import React, { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'motion/react';
+import { useRef, type PropsWithChildren } from 'react';
+import { useHomeMotion } from './HomeMotion';
 
-export function ScrollReveal({ children, className = '' }: PropsWithChildren<{ className?: string }>) {
+export function ScrollReveal({
+  children,
+  className,
+  delay = 0,
+}: PropsWithChildren<{ className?: string; delay?: number }>) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [armed, setArmed] = useState(false);
+  const visible = useInView(ref, { once: true, amount: 'some', margin: '0px 0px -24px 0px' });
+  const { paused, reducedMotion } = useHomeMotion();
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      setVisible(true);
-      setArmed(true);
-      return;
-    }
-    setArmed(true);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true);
-        observer.disconnect();
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      initial={false}
+      animate={visible || reducedMotion || paused ? { opacity: 1, y: 0 } : { opacity: 0.72, y: 12 }}
+      transition={
+        reducedMotion || paused
+          ? { duration: 0 }
+          : { duration: 0.46, delay: visible ? delay : 0, ease: [0.2, 0.66, 0.28, 1] }
       }
-    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return <div ref={ref} className={`${className} transition-[opacity,transform] duration-500 motion-reduce:transform-none motion-reduce:transition-none ${!armed || visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>{children}</div>;
+    >
+      {children}
+    </motion.div>
+  );
 }

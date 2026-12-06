@@ -13,6 +13,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  icons: {
+    icon: { url: "/images/tapsa-day/tapsa-logo.jpeg", type: "image/jpeg" },
+  },
   title: {
     default: "TAPSA MUHAS — Tanzania Pharmaceutical Students' Association",
     template: "%s | TAPSA MUHAS",

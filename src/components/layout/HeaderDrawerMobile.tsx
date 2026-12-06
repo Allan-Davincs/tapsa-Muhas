@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, ChevronDown, BookOpen, Users, FileText, Image, Newspaper, Briefcase, Phone, Home, UserPlus } from 'lucide-react';
+import { Menu, X, Minus, Plus, BookOpen, Users, FileText, Image, Newspaper, Briefcase, Phone, Home, UserPlus } from 'lucide-react';
 
 interface HeaderDrawerMobileProps {
   isDrawerOpen: boolean;
@@ -103,7 +103,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                     <Users className="w-5 h-5 text-primary" />
                     <span>About TAPSA</span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${aboutOpen ? 'rotate-180' : ''}`} />
+                  {aboutOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                 </button>
                 {aboutOpen && (
                   <div className="pl-11 space-y-1 mt-1">
@@ -142,7 +142,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                     <BookOpen className="w-5 h-5 text-primary" />
                     <span>Publication</span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${pubOpen ? 'rotate-180' : ''}`} />
+                  {pubOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                 </button>
                 {pubOpen && (
                   <div className="pl-11 space-y-1 mt-1">
