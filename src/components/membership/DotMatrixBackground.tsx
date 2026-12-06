@@ -68,7 +68,12 @@ export function DotMatrixBackground() {
       drawHand(poseB, tiles.LB, true, phase); drawHand(poseB, tiles.RB, false, phase);
       const a = poseA.getImageData(0, 0, cols, rows).data, b = poseB.getImageData(0, 0, cols, rows).data;
       const mLeft = mixAt(phase, 6.2, 14.6), mRight = mixAt(phase, 2.4, 10.4), tick = Math.floor(phase * 7);
-            visible.clearRect(0, 0, width, height); visible.fillStyle = '#145438';
+      visible.clearRect(0, 0, width, height);
+      const ink = visible.createLinearGradient(0, height * .2, width, height * .8);
+      ink.addColorStop(0, '#80ffd1');
+      ink.addColorStop(.52, '#56e8aa');
+      ink.addColorStop(1, '#c3f879');
+      visible.fillStyle = ink;
       for (let y = 0; y < rows; y++) {
         const shift = hash(y, tick) > .965 ? Math.round((hash(tick, y) - .5) * 8) : 0;
         for (let x = 0; x < cols; x++) {
@@ -112,5 +117,5 @@ export function DotMatrixBackground() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); reduceMotion.removeEventListener('change', onMotionChange); image.onload = null; };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-85" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

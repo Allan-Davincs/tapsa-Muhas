@@ -84,16 +84,36 @@
     font-size: .875rem;
   }
   .input-base:focus, .form-input:focus { outline: 2px solid var(--color-emerald-700); outline-offset: 2px; }
+  .membership-stage {
+    background: radial-gradient(ellipse at 15% 22%, rgb(37 133 100 / .48), transparent 49%),
+      radial-gradient(ellipse at 86% 58%, rgb(32 122 78 / .38), transparent 53%), #041e17;
+  }
   .membership-glass {
-    background: linear-gradient(135deg, rgb(255 255 255 / .76), rgb(245 255 248 / .46) 68%, rgb(255 255 255 / .59));
-    border: 1px solid rgb(255 255 255 / .9);
-    box-shadow: 0 16px 45px rgb(5 46 22 / .15), inset 0 1px 0 rgb(255 255 255 / .95);
-    backdrop-filter: blur(1.5px) saturate(1.12);
+    background: linear-gradient(135deg, rgb(8 56 40 / .9), rgb(4 39 28 / .62) 66%, rgb(2 32 23 / .78));
+    border: 1px solid rgb(183 255 214 / .43);
+    box-shadow: 0 22px 65px rgb(0 15 10 / .43), inset 0 1px 0 rgb(210 255 232 / .16);
+    backdrop-filter: blur(1px) saturate(1.16);
   }
   .membership-glass .input-base {
-    background-color: rgb(255 255 255 / .92);
-    border-color: #759582;
     min-width: 0;
+    background: rgb(3 31 23 / .86);
+    border-color: #75aa8f;
+    color: #f0fdf4;
+    color-scheme: dark;
+  }
+  .membership-glass .input-base:focus {
+    outline-color: var(--color-lime-accent);
+  }
+  .membership-action {
+    background-color: var(--color-lime-accent);
+    color: var(--color-forest-950);
+    transition: background-color 160ms ease;
+  }
+  .membership-action:hover { background-color: #bef264; }
+  .membership-glass :where(a, button):focus-visible { outline-color: var(--color-lime-accent); }
+  .membership-glass .membership-detail {
+    background-color: rgb(4 31 23 / .55);
+    border-color: rgb(187 247 208 / .34);
   }
   .page-transition { animation: page-enter 160ms ease-out; }
 }
@@ -237,16 +257,25 @@
   .hero-kenburns { animation: hero-ken-burn 8s ease-out both; }
 
   .home-hero-line { animation: hero-copy-in 680ms cubic-bezier(.2, .7, .25, 1) both; }
-  .home-hero-title { animation-delay: 80ms; }
+  .home-hero-letter {
+    display: inline-block;
+    animation: hero-type-letter 5.8s steps(1, end) both infinite;
+    animation-delay: calc(var(--letter-index) * 105ms);
+  }
   .home-hero-description { animation-delay: 160ms; }
 
   .home-hero[data-paused="true"] .hero-kenburns { animation-play-state: paused; }
-  .home-hero[data-paused="true"] .home-hero-line { animation: none; }
+  .home-hero[data-paused="true"] :is(.home-hero-line, .home-hero-letter) { animation: none; }
 }
 
 @keyframes hero-ken-burn {
   from { transform: scale(1); }
   to { transform: scale(1.08); }
+}
+
+@keyframes hero-type-letter {
+  0%, 81%, 100% { opacity: 0; }
+  2%, 80% { opacity: 1; }
 }
 
 @keyframes hero-copy-in {

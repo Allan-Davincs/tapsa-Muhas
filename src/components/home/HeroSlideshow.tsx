@@ -2,8 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, Pause, Play } from 'lucide-react';
+import React, { useEffect, useState, type CSSProperties } from 'react';
 import { homeHeroPhotos as slides } from '../../data/homeHeroPhotos';
 
 const dnaSlide = {
@@ -13,6 +12,8 @@ const dnaSlide = {
   video: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_153246_e82ad014-d624-4cfb-8c32-fa968f07f47f.mp4',
   poster: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd2ol7oe51mr4n9.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fadf7bc8c-e291-4faa-93f6-582944da24ee.png&w=1920&q=85',
 };
+const headline = ['TAPSA', 'MUHAS'];
+
 const slideshow = [
   ...slides.slice(0, 2).map((slide) => ({ ...slide, kind: 'photo' as const, duration: 6000 })),
   dnaSlide,
@@ -88,31 +89,48 @@ export function HeroSlideshow() {
     <div className="home-hero-scrim pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
     <div className="home-hero-content mx-auto grid max-w-7xl px-5 sm:px-8 lg:px-10">
-      <div key={frame} className="min-w-0">
-        <p className="home-hero-line mb-3 font-display text-xs font-bold uppercase tracking-[0.19em] text-lime-accent sm:text-base">
+      <div className="min-w-0">
+        <p key={'motto-' + frame} className="home-hero-line mb-3 font-display text-xs font-bold uppercase tracking-[0.19em] text-lime-accent sm:text-base">
           TAPSA RISE, TAPSA SHINE
         </p>
-        <h1 className="home-hero-line home-hero-title max-w-4xl font-display font-extrabold leading-[.98] tracking-[-.05em] text-white">
-          TAPSA MUHAS
+        <h1 className="home-hero-title max-w-4xl font-display font-extrabold leading-[.98] tracking-[-.05em] text-white">
+          <span className="sr-only">TAPSA MUHAS</span>
+          <span aria-hidden="true">
+            {headline.map((word, wordIndex) => (
+              <React.Fragment key={word}>
+                {wordIndex > 0 && ' '}
+                <span className="inline-block whitespace-nowrap">
+                  {Array.from(word, (letter, index) => (
+                    <span
+                      key={index}
+                      className="home-hero-letter"
+                      style={{ '--letter-index': wordIndex * (headline[0].length + 1) + index } as CSSProperties}
+                    >
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+              </React.Fragment>
+            ))}
+          </span>
         </h1>
-        <p className="home-hero-line home-hero-description mt-4 max-w-[36rem] text-base leading-relaxed text-white/90 sm:text-lg lg:mt-5 lg:text-xl">
+        <p key={'intro-' + frame} className="home-hero-line home-hero-description mt-4 max-w-[36rem] text-base leading-relaxed text-white/90 sm:text-lg lg:mt-5 lg:text-xl">
           The Muhimbili University of Health and Allied Sciences chapter of the Tanzania Pharmaceutical Students’ Association.
         </p>
       </div>
       <div className="mt-5 sm:mt-7">
           <Link href="/membership" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-bold text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest-950">
-            Join TAPSA <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Join TAPSA
           </Link>
       </div>
     </div>
     {!reducedMotion && (
       <button
         type="button"
-        aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
         onClick={() => setPaused((value) => !value)}
-        className="absolute right-4 bottom-4 grid size-11 place-items-center rounded-full border border-white/40 bg-forest-950/75 text-white transition-colors hover:bg-forest-950 focus-visible:outline-white sm:right-7 sm:bottom-7"
+        className="home-hero-motion-control absolute right-4 bottom-2 min-h-11 px-1 text-xs font-medium text-white/80 underline decoration-white/45 underline-offset-4 hover:text-white focus-visible:outline-white sm:right-7 sm:bottom-4"
       >
-        {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+        {paused ? 'Play animation' : 'Stop animation'}
       </button>
     )}
   </section>;
