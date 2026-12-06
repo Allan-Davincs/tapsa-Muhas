@@ -1,36 +1,50 @@
+"use client";
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Menu, X, ChevronDown, BookOpen, Users, FileText, Image, Newspaper, Briefcase, Phone, Home, UserPlus } from 'lucide-react';
 
 interface HeaderDrawerMobileProps {
+  isHome?: boolean;
   isDrawerOpen: boolean;
   onCloseDrawer: () => void;
   onOpenDrawer: () => void;
 }
 
 export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
+  isHome = false,
   isDrawerOpen,
   onCloseDrawer,
   onOpenDrawer,
 }) => {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [pubOpen, setPubOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  React.useEffect(() => {
+    if (!isHome) return;
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [isHome]);
+  const homeOverlay = isHome && !scrolled;
 
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="w-full bg-surface border-b border-outline md:hidden sticky top-0 z-40 shadow-sm">
+      <header className={`site-chrome ${isHome ? 'fixed' : 'sticky'} top-0 z-40 w-full border-b transition-colors duration-200 lg:hidden ${homeOverlay ? 'border-transparent bg-transparent shadow-none' : isHome ? 'border-white/15 bg-forest-950 shadow-sm' : 'border-outline bg-surface shadow-sm'}`}>
         <div className="px-4 py-2.5 flex items-center justify-between gap-2">
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-2.5 min-h-[44px] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <img src="/images/tapsa-logo.jpg" alt="TAPSA Logo" className="w-9 h-9 object-contain rounded-full border border-outline" />
+            <img src="/images/tapsa-day/tapsa-logo.jpeg" alt="TAPSA logo" className="w-9 h-9 object-contain rounded-full border border-outline" />
             <div className="flex flex-col">
-              <span className="text-base font-extrabold text-dark-green tracking-tight font-display">
+              <span className={`text-base font-extrabold tracking-tight font-display ${isHome ? 'text-white' : 'text-dark-green'}`}>
                 TAPSA MUHAS
               </span>
-              <span className="text-[9px] text-body-grey tracking-wider uppercase font-semibold">
+              <span className={`text-[9px] tracking-wider uppercase font-semibold ${isHome ? 'text-white/75' : 'text-body-grey'}`}>
                 RISE, SHINE
               </span>
             </div>
@@ -38,14 +52,14 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
 
           <div className="flex items-center gap-2">
             <Link
-              to="/membership"
+              href="/membership"
               className="px-3 py-1.5 text-xs font-bold text-on-primary bg-primary rounded-lg hover:bg-primary-hover transition-colors min-h-[44px] flex items-center justify-center"
             >
               Join
             </Link>
-            <button
+              <button
               onClick={onOpenDrawer}
-              className="p-2 text-on-surface hover:text-primary rounded-lg hover:bg-mint min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className={`p-2 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${homeOverlay ? 'text-white hover:bg-white/10' : 'text-on-surface hover:text-primary hover:bg-mint'}`}
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-6 h-6" />
@@ -56,10 +70,10 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
 
       {/* Mobile Drawer Overlay & Panel */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
+        <div className="fixed inset-0 z-50 flex lg:hidden">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-dark-green/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="fixed inset-0 bg-dark-green/70 transition-opacity animate-in fade-in duration-200"
             onClick={onCloseDrawer}
           />
 
@@ -68,7 +82,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
             {/* Drawer Header */}
             <div className="p-4 border-b border-outline flex items-center justify-between bg-mint/50">
               <div className="flex items-center gap-2.5">
-                <img src="/images/tapsa-logo.jpg" alt="TAPSA Logo" className="w-8 h-8 object-contain rounded-full border border-outline" />
+                <img src="/images/tapsa-day/tapsa-logo.jpeg" alt="TAPSA logo" className="w-8 h-8 object-contain rounded-full border border-outline" />
                 <span className="font-display font-bold text-dark-green text-base">Navigation</span>
               </div>
               <button
@@ -83,7 +97,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
             {/* Drawer Links */}
             <div className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
               <Link
-                to="/"
+                href="/"
                 onClick={onCloseDrawer}
                 className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary transition-colors min-h-[44px]"
               >
@@ -106,21 +120,21 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                 {aboutOpen && (
                   <div className="pl-11 space-y-1 mt-1">
                     <Link
-                      to="/about"
+                      href="/about"
                       onClick={onCloseDrawer}
                       className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
                     >
                       Who We Are
                     </Link>
                     <Link
-                      to="/about/leadership"
+                      href="/about/leadership"
                       onClick={onCloseDrawer}
                       className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
                     >
                       Leadership
                     </Link>
                     <Link
-                      to="/about/constitution"
+                      href="/about/constitution"
                       onClick={onCloseDrawer}
                       className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
                     >
@@ -145,14 +159,14 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                 {pubOpen && (
                   <div className="pl-11 space-y-1 mt-1">
                     <Link
-                      to="/publication/library"
+                      href="/publication/library"
                       onClick={onCloseDrawer}
                       className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
                     >
                       Library & Resources
                     </Link>
                     <Link
-                      to="/publication/gallery"
+                      href="/publication/gallery"
                       onClick={onCloseDrawer}
                       className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
                     >
@@ -163,7 +177,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
               </div>
 
               <Link
-                to="/news"
+                href="/news"
                 onClick={onCloseDrawer}
                 className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary transition-colors min-h-[44px]"
               >
@@ -172,7 +186,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
               </Link>
 
               <Link
-                to="/services"
+                href="/services"
                 onClick={onCloseDrawer}
                 className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary transition-colors min-h-[44px]"
               >
@@ -181,7 +195,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
               </Link>
 
               <Link
-                to="/contact"
+                href="/contact"
                 onClick={onCloseDrawer}
                 className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary transition-colors min-h-[44px]"
               >
@@ -193,7 +207,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
             {/* Drawer Footer CTA */}
             <div className="p-4 border-t border-outline bg-mint/50 space-y-3">
               <Link
-                to="/membership"
+                href="/membership"
                 onClick={onCloseDrawer}
                 className="w-full py-3 bg-primary text-on-primary text-center font-bold rounded-lg hover:bg-primary-hover transition-colors shadow-sm flex items-center justify-center gap-2 min-h-[44px]"
               >

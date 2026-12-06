@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @theme {
+  --color-forest-950: #052E16;
+  --color-forest-900: #0B3D20;
+  --color-emerald-800: #0F5F28;
+  --color-emerald-700: #147A32;
+  --color-emerald-500: #22A455;
+  --color-lime-accent: #A3E635;
+  --color-gold-accent: #F5B301;
+  --color-mint-fresh: #F3FBF5;
   --color-primary: #1E7B1E;
   --color-on-primary: #FFFFFF;
   --color-primary-hover: #005307;
@@ -34,6 +42,63 @@
     color: var(--color-on-surface);
     font-family: var(--font-body);
   }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  :where(button, a, summary) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 18%, white);
+    color: var(--color-dark-green);
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 200;
+    transform: translateY(-200%);
+    border-radius: .5rem;
+    background: var(--color-forest-950);
+    color: white;
+    padding: .75rem 1rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { transform: translateY(0); }
+  .input-base, .form-input {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--color-outline);
+    border-radius: .5rem;
+    background: white;
+    padding: .625rem .75rem;
+    color: var(--color-forest-950);
+    font: inherit;
+    font-size: .875rem;
+  }
+  .input-base:focus, .form-input:focus { outline: 2px solid var(--color-emerald-700); outline-offset: 2px; }
+  .page-transition { animation: page-enter 160ms ease-out; }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @keyframes ticker-scroll {
@@ -49,4 +114,43 @@
 
 .ticker-track:hover {
   animation-play-state: paused;
+}
+
+.hero-slide {
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 1100ms ease-in-out;
+  will-change: opacity;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+}
+
+.hero-kenburns {
+  animation: hero-ken-burn 8s ease-out both;
+}
+
+@keyframes hero-ken-burn {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .hero-slide { transition: none; }
+  .hero-kenburns { animation: none; }
+  .page-transition { animation: none; }
+}
+
+@media print {
+  @page { margin: 16mm; }
+  body { background: white !important; color: black !important; }
+  .site-chrome, .no-print, .constitution-toc { display: none !important; }
+  .skip-link { display: none !important; }
+  .constitution-page { min-height: 0 !important; }
+  .constitution-document { width: 100% !important; }
+  .constitution-article { break-inside: avoid; border: 1px solid #999 !important; background: white !important; }
+  .constitution-article > :not(summary) { display: block !important; }
+  .constitution-pdf { display: block !important; width: 100% !important; height: 100vh !important; min-height: 100vh !important; border: 0 !important; }
 }

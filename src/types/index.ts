@@ -32,12 +32,18 @@ export interface ResourceItem {
   downloadsCount: number;
   description: string;
   uploadedAt: string;
+  courseCode?: string;
+  semester?: string;
+  access?: 'Public' | 'Members only';
+  fileUrl?: string;
 }
 
 export interface PhotoItem {
   id: string;
   url: string;
   caption: string;
+  width?: number;
+  height?: number;
 }
 
 export interface AlbumItem {

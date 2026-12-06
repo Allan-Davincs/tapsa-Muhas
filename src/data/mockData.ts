@@ -148,14 +148,16 @@ export const sampleResources: ResourceItem[] = [
   },
   {
     id: '4',
-    title: 'TAPSA MUHAS Official Constitution & Code of Conduct',
+    title: 'TAPSA Constitution 2021 (Revised 2025)',
     category: 'Constitution & Guides',
     yearOfStudy: 'All Years',
-    fileSize: '1.8 MB',
+    fileSize: '441 KB',
     fileType: 'PDF',
     downloadsCount: 340,
-    description: 'Governing framework, executive roles, electoral guidelines, and member rights.',
-    uploadedAt: 'January 2026',
+    description: 'The supplied national TAPSA Constitution, revised in 2025. The PDF is available to preview and download.',
+    uploadedAt: 'Revised 2025',
+    access: 'Public',
+    fileUrl: '/files/constitution.pdf',
   },
 ];
 

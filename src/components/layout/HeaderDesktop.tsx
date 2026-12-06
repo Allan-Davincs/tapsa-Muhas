@@ -1,14 +1,18 @@
+"use client";
+
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronDown, Menu } from 'lucide-react';
 
 interface HeaderDesktopProps {
+  isHome?: boolean;
   onOpenMobileDrawer: () => void;
 }
 
-export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer }) => {
+export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ isHome = false, onOpenMobileDrawer }) => {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [pubOpen, setPubOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const aboutRef = useRef<HTMLDivElement>(null);
   const pubRef = useRef<HTMLDivElement>(null);
@@ -26,28 +30,39 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isHome) return;
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [isHome]);
+
+  const homeOverlay = isHome && !scrolled;
+  const navHoverClass = isHome ? 'hover:text-lime-accent' : 'hover:text-primary';
+
   return (
-    <header className="w-full bg-surface border-b border-outline sticky top-0 z-40 hidden md:block shadow-sm">
+    <header className={`site-chrome ${isHome ? 'fixed' : 'sticky'} top-0 z-40 hidden w-full transition-colors duration-200 lg:block ${homeOverlay ? 'border-b border-transparent bg-transparent shadow-none' : isHome ? 'border-b border-white/15 bg-forest-950 shadow-sm' : 'border-b border-outline bg-surface shadow-sm'}`}>
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-8">
         {/* Zone 1: Brand Logo */}
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center gap-3 min-h-[44px] pr-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <img src="/images/tapsa-logo.jpg" alt="TAPSA Logo" className="w-10 h-10 object-contain rounded-full border border-outline" />
+            <img src="/images/tapsa-day/tapsa-logo.jpeg" alt="TAPSA logo" className="w-10 h-10 object-contain rounded-full border border-outline" />
           <div className="flex flex-col">
-            <span className="text-lg font-extrabold text-dark-green tracking-tight whitespace-nowrap shrink-0 font-display">
+            <span className={`text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0 font-display ${isHome ? 'text-white' : 'text-dark-green'}`}>
               TAPSA MUHAS
             </span>
-            <span className="text-[10px] text-body-grey tracking-wider uppercase font-semibold">
+            <span className={`text-[10px] tracking-wider uppercase font-semibold ${isHome ? 'text-white/75' : 'text-body-grey'}`}>
               RISE, SHINE
             </span>
           </div>
         </Link>
 
         {/* Zone 2: Navigation Links */}
-        <nav className="flex items-center gap-6 text-sm font-semibold text-on-surface">
-          <Link to="/" className="hover:text-primary transition-colors whitespace-nowrap shrink-0 py-2">
+        <nav className={`flex items-center gap-6 text-sm font-semibold ${isHome ? 'text-white' : 'text-on-surface'}`}>
+          <Link href="/" className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             Home
           </Link>
 
@@ -58,7 +73,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
                 setAboutOpen(!aboutOpen);
                 setPubOpen(false);
               }}
-              className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap shrink-0 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <span>About</span>
               <ChevronDown className={`w-4 h-4 transition-transform ${aboutOpen ? 'rotate-180' : ''}`} />
@@ -66,21 +81,21 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
             {aboutOpen && (
               <div className="absolute top-full left-0 mt-2 w-56 bg-surface border border-outline rounded-md shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <Link
-                  to="/about"
+                  href="/about"
                   onClick={() => setAboutOpen(false)}
                   className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
                 >
                   Who We Are
                 </Link>
                 <Link
-                  to="/about/leadership"
+                  href="/about/leadership"
                   onClick={() => setAboutOpen(false)}
                   className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
                 >
                   Leadership
                 </Link>
                 <Link
-                  to="/about/constitution"
+                  href="/about/constitution"
                   onClick={() => setAboutOpen(false)}
                   className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
                 >
@@ -97,7 +112,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
                 setPubOpen(!pubOpen);
                 setAboutOpen(false);
               }}
-              className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap shrink-0 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <span>Publication</span>
               <ChevronDown className={`w-4 h-4 transition-transform ${pubOpen ? 'rotate-180' : ''}`} />
@@ -105,14 +120,14 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
             {pubOpen && (
               <div className="absolute top-full left-0 mt-2 w-56 bg-surface border border-outline rounded-md shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <Link
-                  to="/publication/library"
+                  href="/publication/library"
                   onClick={() => setPubOpen(false)}
                   className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
                 >
                   Library & Resources
                 </Link>
                 <Link
-                  to="/publication/gallery"
+                  href="/publication/gallery"
                   onClick={() => setPubOpen(false)}
                   className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
                 >
@@ -122,11 +137,11 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
             )}
           </div>
 
-          <Link to="/news" className="hover:text-primary transition-colors whitespace-nowrap shrink-0 py-2">
+          <Link href="/news" className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             News
           </Link>
 
-          <Link to="/services" className="hover:text-primary transition-colors whitespace-nowrap shrink-0 py-2">
+          <Link href="/services" className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             Services
           </Link>
         </nav>
@@ -134,7 +149,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
         {/* Zone 3: Primary Action */}
         <div className="flex items-center gap-3 shrink-0">
           <Link
-            to="/membership"
+            href="/membership"
             className="px-5 py-2.5 text-sm font-bold text-on-primary bg-primary rounded-lg hover:bg-primary-hover transition-colors whitespace-nowrap shadow-sm min-h-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Join TAPSA
