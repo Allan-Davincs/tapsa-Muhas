@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Archive, History, Images, Inbox, Newspaper, Plus, Search, UserRound, Users } from 'lucide-react';
+import { Archive, FileImage, History, Images, Inbox, Newspaper, Plus, Search, UserRound, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { states, submissionKinds, submissionStates, workspacePageSize } from '../../lib/portal/schema';
 import type { AuditEntry, ContentItem, ContentKind, Submission, SubmissionKind } from '../../lib/portal/schema';
@@ -157,6 +157,7 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
   }
 
   function review(row: Submission, next: string) {
+    if (row.kind === 'membership' && next === 'approved' && !window.confirm('Confirm that you verified this membership payment before approving the application.')) return;
     if (next === 'archived' && !window.confirm('Archive this ' + human(row.kind) + ' record? You can reopen it from the Archived filter.')) return;
     void save({ action: 'submission.status', id: row.id, status: next }, next === 'archived' ? 'Submission archived.' : 'Review status updated.');
   }
@@ -271,6 +272,15 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
                     <dt className="text-xs font-bold capitalize text-slate-700">{human(key)}</dt>
                     <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value}</dd>
                   </div>)}</dl>
+                {row.kind === 'membership' && <section aria-label="Payment receipt" className="mt-4 rounded-lg border border-slate-200 p-3">
+                  <h3 className="text-sm font-bold text-forest-950">Payment receipt</h3>
+                  {row.hasReceipt ? <a className={control + ' mt-2'} href={root + '/api/workspace/receipt?id=' + row.id} target="_blank" rel="noreferrer">
+                    <FileImage size={16} aria-hidden="true" /> Open payment screenshot
+                  </a> : <p className="mt-1 text-sm text-slate-600">{row.receiptChannel === 'whatsapp'
+                    ? 'WhatsApp selected. Match the screenshot to the application reference in the TAPSA chat.'
+                    : 'No screenshot is attached to this application.'}</p>}
+                  {row.status === 'approved' && <p className="mt-2 text-sm font-semibold text-emerald-900">Payment verified. Share the community invite using the member’s contact details.</p>}
+                </section>}
                 <form className="mt-4 flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4" onSubmit={event => {
                   event.preventDefault();
                   const next = String(new FormData(event.currentTarget).get('status'));
