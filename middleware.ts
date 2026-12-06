@@ -1,25 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { consoleGrantCookie, consoleLoginPath, consolePath, hasConsoleAccess } from './src/lib/adminAuth';
+import { clearConsoleCookies, consoleOrigin, consoleRequestClient, noStoreConsole } from './src/lib/adminAuthResponse';
 
-/**
- * Fail closed until Supabase session verification and server-side role checks exist.
- * Environment keys alone are never treated as an authenticated admin session.
- */
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  if (pathname === '/admin/setup' || pathname.startsWith('/admin/setup/')) return NextResponse.next();
+const publicPaths = new Set([
+  `${consolePath}/auth/google`,
+  `${consolePath}/auth/callback`,
+  `${consolePath}/auth/sign-out`,
+]);
 
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    const setupUrl = request.nextUrl.clone();
-    setupUrl.pathname = '/admin/setup';
-    setupUrl.search = '';
-    return NextResponse.redirect(setupUrl);
+export async function middleware(request: NextRequest) {
+  // Console forms need the browser to send an Origin header on same-origin POSTs.
+  if (request.nextUrl.pathname === consoleLoginPath) return noStoreConsole(NextResponse.next(), 'same-origin');
+  if (publicPaths.has(request.nextUrl.pathname)) return noStoreConsole(NextResponse.next());
+
+  const refresh = NextResponse.next();
+  const grant = request.cookies.get(consoleGrantCookie)?.value;
+  if (grant && await hasConsoleAccess(consoleRequestClient(request, refresh), grant)) {
+    const response = NextResponse.next({ request: { headers: request.headers } });
+    for (const cookie of refresh.cookies.getAll()) response.cookies.set(cookie);
+    return noStoreConsole(response, 'same-origin');
   }
 
-  if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
-    return NextResponse.json({ error: 'Admin backend is locked until server authentication and role checks are configured.' }, { status: 503 });
-  }
-
-  return NextResponse.next();
+  const response = NextResponse.redirect(new URL(consoleLoginPath, consoleOrigin(request)), 303);
+  if (grant) clearConsoleCookies(request, response);
+  return noStoreConsole(response);
 }
 
-export const config = { matcher: ['/admin/:path*', '/api/admin/:path*'] };
+export const config = { matcher: ['/console-x/:path*'] };

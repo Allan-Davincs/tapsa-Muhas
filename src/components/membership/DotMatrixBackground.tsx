@@ -36,7 +36,7 @@ export function DotMatrixBackground() {
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
       visible.setTransform(dpr, 0, 0, dpr, 0, 0);
-      step = Math.max(6, width / 180); rowStep = step * 2.05; radius = step * .46;
+      step = Math.max(4.8, width / 188); rowStep = step * 1.66; radius = step * .45;
       cols = Math.ceil(width / step); rows = Math.ceil(height / rowStep);
       const a = document.createElement('canvas'), b = document.createElement('canvas');
       a.width = b.width = cols; a.height = b.height = rows;
@@ -48,10 +48,11 @@ export function DotMatrixBackground() {
     }
 
     function drawHand(context: CanvasRenderingContext2D, tile: HTMLCanvasElement, left: boolean, t: number) {
-      const portrait = height > width, handW = width * (portrait ? .66 : .53);
-      const handH = handW * (.40 * 1520) / (.47 * 2688), centerY = height * (portrait ? .66 : .54);
+      const portrait = height > width;
+      const handW = width * (portrait ? .78 : .51);
+      const handH = handW * (.40 * 1520) / (.47 * 2688), centerY = height * (portrait ? (left ? .32 : .66) : .50);
       const angle = 2 * Math.PI * t / LOOP, phase = left ? 0 : Math.PI;
-      const reach = (.035 * Math.sin(angle + phase) + .012 * Math.sin(2 * angle + 1.3 + phase)) * width;
+      const reach = (.064 * Math.sin(angle + phase) + .014 * Math.sin(2 * angle + 1.3 + phase)) * width;
       const scale = 1 + .07 * Math.sin(angle + .9 + phase), rotate = (left ? 1 : -1) * .045 * Math.sin(angle + 2.1 + phase);
       const x = left ? reach - width * .045 : width - handW + width * .045 - reach, pivot = left ? x : x + handW;
       context.save(); context.setTransform(cols / width, 0, 0, rows / height, 0, 0);
@@ -67,22 +68,20 @@ export function DotMatrixBackground() {
       drawHand(poseB, tiles.LB, true, phase); drawHand(poseB, tiles.RB, false, phase);
       const a = poseA.getImageData(0, 0, cols, rows).data, b = poseB.getImageData(0, 0, cols, rows).data;
       const mLeft = mixAt(phase, 6.2, 14.6), mRight = mixAt(phase, 2.4, 10.4), tick = Math.floor(phase * 7);
-      const portrait = height > width, quietWidth = portrait ? .44 : .2, quietCenter = portrait ? .33 : .385;
-      visible.clearRect(0, 0, width, height); visible.fillStyle = '#0d0d0d';
+            visible.clearRect(0, 0, width, height); visible.fillStyle = '#145438';
       for (let y = 0; y < rows; y++) {
         const shift = hash(y, tick) > .965 ? Math.round((hash(tick, y) - .5) * 8) : 0;
         for (let x = 0; x < cols; x++) {
           const sx = clamp(x - shift, 0, cols - 1), seed = seeds[y * cols + sx], mix = sx < cols / 2 ? mLeft : mRight;
           const chooseB = seed < mix, p = (y * cols + sx) * 4, pixels = chooseB ? b : a;
-          let value = clamp((1 - pixels[p] / 255 - .16) / .42, 0, 1);
+          let value = clamp((1 - pixels[p] / 255 - .12) / .43, 0, 1);
           if (mix > .001 && mix < .999 && Math.abs(seed - mix) < .12) {
             value *= Math.abs(seed - mix) / .12;
             if (hash(sx + tick, y) <= .4) value *= .3;
           }
           value *= .86 + .14 * Math.sin(phase * 3.2 + seed * 40);
-          const cx = Math.abs((x + .5) / cols - .5); value *= smooth(.035, .11, cx);
-          const ex = cx / quietWidth, ey = ((y + .5) * rowStep / height - quietCenter) / .085;
-          value *= smooth(.85, 1.25, Math.hypot(ex, ey));
+          const cx = Math.abs((x + .5) / cols - .5);
+          if (height <= width) value *= smooth(.015, .05, cx);
           let level = 0; for (const stepValue of [.26, .52, .78, 1]) if (value >= stepValue - .13) level = stepValue;
           if (!level) continue;
           visible.beginPath(); visible.arc((x + .5) * step, (y + .5) * rowStep, level === .26 ? radius * .38 : radius * level, 0, Math.PI * 2); visible.fill();
@@ -113,5 +112,5 @@ export function DotMatrixBackground() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); reduceMotion.removeEventListener('change', onMotionChange); image.onload = null; };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-85" />;
 }

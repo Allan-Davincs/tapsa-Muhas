@@ -59,7 +59,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="bg-surface border border-outline rounded-2xl p-6 shadow-sm flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-outline pb-3">
             <h3 className="text-base font-bold text-dark-green font-display">Recent Members</h3>
-            <Link href="/admin/members" className="text-xs font-bold text-link-blue hover:underline">View All</Link>
+            <Link href="/console-x/members" className="text-xs font-bold text-link-blue hover:underline">View All</Link>
           </div>
           <div className="space-y-3">
             {sampleMembers.map((m) => (
@@ -81,7 +81,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="bg-surface border border-outline rounded-2xl p-6 shadow-sm flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-outline pb-3">
             <h3 className="text-base font-bold text-dark-green font-display">Student Feedback & Inquiries</h3>
-            <Link href="/admin/leadership" className="text-xs font-bold text-link-blue hover:underline">View All</Link>
+            <Link href="/console-x/leadership" className="text-xs font-bold text-link-blue hover:underline">View All</Link>
           </div>
           <div className="space-y-3">
             {sampleFeedback.map((f) => (
