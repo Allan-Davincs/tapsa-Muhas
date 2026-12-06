@@ -9,3 +9,7 @@ export function photoPreview(url: string) {
   if (!photoPathPattern.test(url)) return url;
   return '/console-x/api/workspace/photo?key=' + url.slice(photoPath.length);
 }
+
+export function directPhoto(url: string) {
+  return url.startsWith('https:') || photoPathPattern.test(url);
+}

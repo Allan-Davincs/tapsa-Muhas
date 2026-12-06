@@ -1,3 +1,4 @@
+import { directPhoto } from '../lib/portal/photos';
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -156,9 +157,9 @@ export function HomePage({ news, events, resources, leaders }: {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{leaders.map(leader=>(
                 <article key={leader.id} className="home-panel overflow-hidden">
                   <div className="relative aspect-[4/3] bg-forest-900">
-                    <Image src={leader.image} alt={leader.role+" portrait"} fill unoptimized={leader.image.startsWith("https:")} sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-top" />
+                    <Image src={leader.image} alt={leader.role+" portrait"} fill unoptimized={directPhoto(leader.image)} sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-top" />
                   </div>
-                  <div className="p-4"><h3 className="font-bold">{leader.name||leader.role}</h3>{leader.name&&<p className="text-xs text-emerald-50/85">{leader.role}</p>}</div>
+                  <div className="p-4"><h3 className="font-bold break-words">{leader.name||leader.role}</h3>{leader.name&&<p className="text-xs text-emerald-50/85">{leader.role}</p>}</div>
                 </article>
               ))}</div>
             </ScrollReveal>

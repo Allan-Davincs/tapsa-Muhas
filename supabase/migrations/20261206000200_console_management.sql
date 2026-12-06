@@ -5,6 +5,11 @@ values ('portal-photos', 'portal-photos', false, 4194304, array['image/jpeg', 'i
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Keep this bucket server-only even if the project has broader Storage policies.
+create policy portal_photos_server_only on storage.objects as restrictive
+for all to anon, authenticated
+using (bucket_id <> 'portal-photos') with check (bucket_id <> 'portal-photos');
+
 create index portal_published_photo_refs on public.portal_content using gin (data jsonb_path_ops)
 where status = 'published' and kind in ('leader', 'album');
 
@@ -61,6 +66,19 @@ insert into public.portal_content (kind, slug, title, body, data, status) values
      ]) with ordinality as source(filename, position)
    )),
    'published')
+on conflict (kind, slug) do nothing;
+
+-- Make supplied portraits editable immediately without assigning unverified names.
+insert into public.portal_content (kind, slug, title, data, status)
+select 'leader', source.slug, source.role,
+  jsonb_build_object('role', source.role, 'term', '', 'image', '/images/leadership/' || source.filename), 'published'
+from (values
+  ('chairperson', 'Chairperson', 'chairperson.jpeg'),
+  ('vice-chairperson', 'Vice Chairperson', 'vicechairperson.jpeg'),
+  ('general-secretary', 'General Secretary', 'generalsecretary.jpeg'),
+  ('treasurer', 'Treasurer', 'treasurer.jpeg')
+) as source(slug, role, filename)
+where not exists (select 1 from public.portal_content where kind = 'leader' and status in ('published', 'archived'))
 on conflict (kind, slug) do nothing;
 
 commit;

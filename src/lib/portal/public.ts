@@ -2,7 +2,7 @@ import 'server-only';
 
 import { galleryAlbums } from '../../data/tapsaDayAlbum';
 import type { AlbumItem, ResourceItem } from '../../types';
-import { published } from './server';
+import { portalDb, published } from './server';
 
 export type PublicAlbum = AlbumItem & { occasion: string; year?: number };
 export const suppliedPortraits = [
@@ -21,21 +21,34 @@ const constitution: ResourceItem = {
   access:'Public', fileUrl:'/files/constitution.pdf',
 };
 
+async function managed(kind: 'resource' | 'album' | 'leader', slug?: string) {
+  try {
+    let records = portalDb().from('portal_content').select('id', { count: 'exact', head: true }).eq('kind', kind);
+    if (slug) records = records.eq('slug', slug);
+
+    const { count, error } = await records;
+    return !error && Boolean(count);
+  } catch {
+    return false;
+  }
+}
+
 export async function publicResources() {
   const records=(await published('resource')).flatMap((item):ResourceItem[]=>{
     if(item.kind!=='resource'||!item.data.fileUrl)return [];
     return [{
-      id:item.id,title:item.title,description:item.body,uploadedAt:item.updated_at,downloadsCount:0,fileSize:'',access:'Public',
+      id:item.slug === 'tapsa-constitution' ? constitution.id : item.id,title:item.title,description:item.body,uploadedAt:item.updated_at,downloadsCount:0,fileSize:'',access:'Public',
       category:item.data.category,yearOfStudy:item.data.yearOfStudy,courseCode:item.data.courseCode,semester:item.data.semester,
       fileType:item.data.fileType,fileUrl:item.data.fileUrl,
     }];
   });
+  if (records.some(record => record.id === constitution.id) || await managed('resource', 'tapsa-constitution')) return records;
   return [...records,constitution];
 }
 
 export async function publicAlbums(): Promise<PublicAlbum[]> {
   const records=(await published('album')).flatMap((item):PublicAlbum[]=>{
-    if(item.kind!=='album'||!item.data.photos?.length||item.slug==='tapsa-day')return [];
+    if(item.kind!=='album'||!item.data.photos?.length)return [];
     const d=item.data.date;
     return [{
       id:item.id,slug:item.slug,title:item.title,date:d||'Date not provided',year:/^\d{4}/.test(d)?Number(d.slice(0,4)):undefined,
@@ -43,12 +56,19 @@ export async function publicAlbums(): Promise<PublicAlbum[]> {
       photos:item.data.photos.map((photo,index)=>({...photo,id:item.id+'-'+(index+1)})),
     }];
   });
+  if (records.some(record => record.slug === 'tapsa-day') || await managed('album', 'tapsa-day')) return records;
   return [...records,...galleryAlbums];
 }
 
+const leadershipOrder = new Map([
+  ['chairperson', 0], ['vice chairperson', 1], ['general secretary', 2], ['treasurer', 3],
+]);
+const rolePosition = (role: string) => leadershipOrder.get(role.toLowerCase().replaceAll('-', ' ')) ?? leadershipOrder.size;
+
 export async function publicLeadership():Promise<PublicLeader[]> {
-  const items=(await published('leader')).flatMap(item=>item.kind==='leader'?[{id:item.id,name:item.title,...item.data}]:[]);
-  return items.length?items:suppliedPortraits;
+  const items=(await published('leader')).flatMap(item=>item.kind==='leader'?[{id:item.id,name:item.title === item.data.role ? '' : item.title,...item.data}]:[]);
+  items.sort((a, b) => rolePosition(a.role) - rolePosition(b.role));
+  return items.length || await managed('leader') ? items : suppliedPortraits;
 }
 
 export async function publicNews():Promise<PublicNews[]> {

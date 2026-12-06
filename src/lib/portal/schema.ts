@@ -51,5 +51,5 @@ export const operation=z.discriminatedUnion('action',[
  z.object({action:z.literal('submission.status'),id:z.string().uuid(),status:z.enum(submissionStates)}),
 ]);
 export type ContentItem=z.infer<typeof content>&{id:string;updated_at:string};
-export type Submission={id:string;kind:SubmissionKind;reference:string;status:typeof submissionStates[number];payload:Record<string,string|number|boolean>;created_at:string};
+export type Submission={id:string;kind:SubmissionKind;reference:string;status:typeof submissionStates[number];payload:Record<string,string|number|boolean>;created_at:string;receiptChannel?: 'portal' | 'whatsapp';hasReceipt?: boolean};
 export type AuditEntry={id:number;actor_id:string;action:string;target:string;target_id:string|null;created_at:string};

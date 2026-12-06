@@ -63,7 +63,11 @@ export async function GET(request: NextRequest) {
       if (search) records = records.or(inboxFields.map(field => field + '.ilike.' + pattern).join(','));
       const { data, count, error } = await records.order('created_at', { ascending: false }).order('id').range(start, end);
       if (error) throw Error('Portal data unavailable');
-      return respond({ rows: data, total: count });
+      const rows = data.map(record => {
+        const { receiptKey, receiptChannel, ...payload } = record.payload;
+        return { ...record, payload, receiptChannel, hasReceipt: typeof receiptKey === 'string' };
+      });
+      return respond({ rows, total: count });
     }
 
     if (tab === 'audit') {

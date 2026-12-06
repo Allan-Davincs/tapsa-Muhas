@@ -38,8 +38,8 @@ export async function auditAuth(actor: string, action: string) {
     console.error('Portal audit storage is unavailable.');
   }
 }
-export async function readPortalPhoto(db: ReturnType<typeof portalDb>, key: string) {
-  const { data, error } = await db.storage.from(photoBucket).download(key);
+export async function readPortalPhoto(db: ReturnType<typeof portalDb>, key: string, bucket = photoBucket) {
+  const { data, error } = await db.storage.from(bucket).download(key);
   if (error || !data) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const contentType = key.endsWith('.jpg') ? 'image/jpeg' : key.endsWith('.png') ? 'image/png' : 'image/webp';
   return new Response(data, {

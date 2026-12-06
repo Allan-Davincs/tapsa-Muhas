@@ -41,16 +41,16 @@ pnpm build
 - `/contact` — Contact form & Anonymous Feedback box
 - `/console-x` — Google sign-in protected admin console
 - `/console-x/login` — Admin Google sign-in
-- `/console-x/news` — Preview news and events management
-- `/console-x/media` — Preview library and photo album management
-- `/console-x/members` — Preview member and payment management
-- `/console-x/leadership` — Preview feedback and leadership management
+- `/console-x/news` — News and events management
+- `/console-x/media` — Library and photo album management
+- `/console-x/members` — Membership applications and review outcomes
+- `/console-x/leadership` — Leadership roster and portraits
 - `*` — 404 Not Found page
 
 ## Content Rules & Asset Policy
 
 - TAPSA Day photos have been copied to `/public/images/tapsa-day/` from the supplied sibling media folder. Original `*.jpg/screen.jpeg` source folders are preserved in `StitchGoogle UI Design Mockup/source-images/`; the app's `/images/*.jpg` references still need the Phase 2 image migration.
-- Console routes are excluded from search indexing and require server authorization. Admin screens use sample data.
+- Console routes are excluded from search indexing and require server authorization. The console reads and updates Supabase records.
 - Static Stitch/Google UI reference files are kept separately in [`StitchGoogle UI Design Mockup/`](<./StitchGoogle UI Design Mockup/>); they are design references, not runtime pages.
 
 ## Google sign-in for the console
@@ -65,7 +65,7 @@ The console admits only the verified Google account `tapsamuhas2019@gmail.com`.
 
 6. Visit `/console-x`, choose **Sign in with Google**, and verify the allowed account can enter, another account is denied, and signing out locks the console again.
 
-R2 and direct database credentials are used separately from Google sign-in. Admin screens currently show sample records, and updates are local to the preview.
+Photo uploads use Supabase Storage. Google sign-in uses the separate Supabase Auth configuration above.
 
 ## Portal data, student forms, and Google Drive
 
@@ -74,7 +74,9 @@ R2 and direct database credentials are used separately from Google sign-in. Admi
 3. Enable Google Drive API in Google Cloud. Give a service account Viewer access to the one folder of approved resources. Set GOOGLE_DRIVE_FOLDER_ID, GOOGLE_DRIVE_CLIENT_EMAIL, and GOOGLE_DRIVE_PRIVATE_KEY on the server. In Console → Media → Add resource, select Browse Google Drive. Publishing keeps the existing Drive sharing permissions; check that recipients can open a file before publishing it. Student submissions are stored in Supabase, not sent to Google Drive.
 4. Sign in through /console-x/login, submit a test form, confirm it appears in Student inbox, then change its review state and verify the Admin activity entry. Draft and archived content stays out of public collections.
 
-The four supplied leadership portraits have role labels. Publish verified names and term details from the Leadership editor. The supplied constitution and TAPSA Day album remain available as static references.
+Apply [the console management migration](supabase/migrations/20261206000200_console_management.sql) after the portal data migration. It makes the supplied constitution entry, TAPSA Day album, and supplied role portraits manageable in the console. It also creates the private photo bucket and enables audited membership edits and visibility changes. Publish verified names and terms in Leadership. Archive a record to remove it from its public listing and restore it later from the Archived filter.
+
+For a device upload, choose a JPEG, PNG or WebP in Leadership or Media → Photo albums. The browser resizes it before upload. Saved draft photos are visible in the console, and public routes serve uploaded photos referenced by a published record. Library documents can use Google Drive or a file link.
 
 ## Progress Log
 

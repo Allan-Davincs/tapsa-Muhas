@@ -20,7 +20,7 @@ export function canonicalConsoleLoginOrigin(request: NextRequest) {
   return canonical;
 }
 
-export function noStoreConsole(response: NextResponse, referrerPolicy: 'no-referrer' | 'same-origin' = 'no-referrer') {
+export function noStoreConsole<T extends Response>(response: T, referrerPolicy: 'no-referrer' | 'same-origin' = 'no-referrer') {
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   response.headers.set('Referrer-Policy', referrerPolicy);
