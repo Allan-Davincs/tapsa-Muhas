@@ -5,12 +5,10 @@ import { usePathname } from 'next/navigation';
 import { HeaderDesktop } from './HeaderDesktop';
 import { HeaderDrawerMobile } from './HeaderDrawerMobile';
 import { Footer } from './Footer';
-import { SiteSearch } from '../search/SiteSearch';
 
 export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === '/';
   const previousPath = useRef(pathname);
 
   useEffect(() => {
@@ -24,9 +22,8 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-dark-green">
       <a href="#main-content" className="skip-link">Skip to main content</a>
-      <HeaderDesktop isHome={isHome} onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
+      <HeaderDesktop onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
       <HeaderDrawerMobile
-        isHome={isHome}
         isDrawerOpen={isMobileDrawerOpen}
         onCloseDrawer={() => setIsMobileDrawerOpen(false)}
         onOpenDrawer={() => setIsMobileDrawerOpen(true)}
@@ -35,7 +32,6 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
         <div key={pathname} className="page-transition">{children}</div>
       </main>
       <Footer />
-      <SiteSearch />
     </div>
   );
 };

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Rovin — Chrome Orbit Footer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&family=Reddit+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#111;--body:rgb(212,212,212);--card-text:rgb(214,226,246);--card:rgba(20,30,52,.62);--line:#3A5EA8;--line-dim:#2F4F8F;--scene-scale:1}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;width:100%}
+    body{min-height:100vh;overflow:hidden;background:var(--bg);color:var(--body);font-family:"Reddit Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .screen{position:relative;min-height:100vh;overflow:hidden;background:#111;isolation:isolate}
+    .scene{position:absolute;top:50%;left:50%;width:1596px;height:986px;overflow:hidden;transform:translate(-50%,-50%) scale(var(--scene-scale));background:#111;isolation:isolate}
+    .art{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:center bottom;user-select:none;pointer-events:none}
+    .shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(13,14,18,.98) 0%,rgba(13,14,18,.93) 28%,rgba(13,14,18,.69) 49%,rgba(13,14,18,.12) 77%,rgba(13,14,18,.06) 100%),linear-gradient(0deg,rgba(10,12,18,.26),transparent 48%);pointer-events:none}
+    .headline{position:absolute;top:48px;left:0;width:100%;overflow:hidden;text-align:center;font-family:"Golos Text",sans-serif;font-size:104px;font-weight:600;letter-spacing:-.065em;line-height:.94}
+    .headline span{display:block;overflow:hidden;padding:0 .04em .08em}
+    .headline .line-one{background:linear-gradient(100deg,#fff 8%,#e8f1ff 52%,#a7c9ef 100%);background-clip:text;-webkit-text-fill-color:transparent}
+    .headline .line-two{background:linear-gradient(100deg,#7695bd 10%,#9eb4d1 54%,#617c9d 100%);background-clip:text;-webkit-text-fill-color:transparent}
+    .columns{position:absolute;top:398px;left:92px;display:grid;grid-template-columns:repeat(3,175px);gap:30px;color:var(--body)}
+    .column h2{margin-bottom:16px;color:#fff;font-family:"Golos Text",sans-serif;font-size:18px;font-weight:600;letter-spacing:-.02em}
+    .column a,.column p{display:block;width:max-content;max-width:220px;margin:0 0 11px;color:rgba(212,212,212,.78);font-size:15px;line-height:1.35;text-decoration:none;transition:color .2s ease}
+    .column a:hover{color:#fff}
+    .certification{position:absolute;top:620px;left:92px;width:530px;color:rgba(212,212,212,.72);font-size:14px;line-height:1.45}
+    .certification-title{margin-bottom:7px;color:#fff;font-family:"Golos Text",sans-serif;font-size:16px;font-weight:600}
+    .certification-name{max-width:390px;color:rgba(212,212,212,.78)}
+    .badge{position:absolute;top:724px;left:92px;display:flex;align-items:center;gap:12px;min-width:196px;padding:12px 16px;border:1px solid rgba(58,94,168,.72);border-radius:12px;background:rgba(20,30,52,.58);color:var(--card-text);box-shadow:inset 0 1px 0 rgba(210,228,255,.08);transition:border-color .3s ease,box-shadow .3s ease}
+    .badge:hover{border-color:#7ca8ff;box-shadow:0 0 24px rgba(77,134,255,.28),inset 0 1px 0 rgba(210,228,255,.14)}
+    .badge svg{width:27px;height:27px;flex:none;fill:#8cbaff}
+    .badge-label{display:flex;flex-direction:column;gap:2px;font-family:"Golos Text",sans-serif;line-height:1}
+    .badge-label strong{font-size:12px;letter-spacing:.16em}
+    .badge-label span{font-size:10px;letter-spacing:.22em;opacity:.72}
+    .features{position:absolute;top:450px;right:90px;display:flex;flex-direction:column;align-items:flex-end;gap:15px;width:380px}
+    .feature{display:flex;align-items:center;gap:15px;width:300px;min-height:83px;padding:15px 18px;border:1px solid var(--line-dim);border-radius:15px;background:var(--card);color:var(--card-text);box-shadow:0 12px 36px rgba(2,8,22,.25),inset 0 1px 0 rgba(218,231,255,.07);backdrop-filter:blur(16px);transform:rotate(var(--tilt)) translateX(var(--offset));transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .32s ease,box-shadow .32s ease}
+    .feature:nth-child(2){width:325px}
+    .feature:nth-child(3){width:310px}
+    .feature:hover{z-index:1;border-color:#7196dd;box-shadow:0 19px 42px rgba(2,8,22,.42),0 0 23px rgba(76,127,226,.2);transform:rotate(0deg) translateX(0) translateY(-5px)}
+    .feature svg{width:26px;height:26px;flex:none;fill:none;stroke:#a9c9fa;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+    .feature span{font-size:15px;font-weight:600;line-height:1.34}
+    .feature:nth-child(1){--tilt:-3deg;--offset:-12px}
+    .feature:nth-child(2){--tilt:2.5deg;--offset:8px}
+    .feature:nth-child(3){--tilt:-1.8deg;--offset:-4px}
+    .reveal{opacity:0;transform:translateY(24px)}
+    .headline.reveal{transform:none;opacity:1}
+    .headline.reveal span{clip-path:inset(0 0 100% 0);transform:translateY(45%)}
+    .ready .headline span{animation:headline-in .85s cubic-bezier(.18,.78,.25,1) both}
+    .ready .headline .line-two{animation-delay:.16s}
+    .ready .columns{animation:settle-in .7s .42s cubic-bezier(.18,.78,.25,1) both}
+    .ready .feature:nth-child(1){animation:card-in .62s .72s cubic-bezier(.18,.78,.25,1) both}
+    .ready .feature:nth-child(2){animation:card-in .62s .88s cubic-bezier(.18,.78,.25,1) both}
+    .ready .feature:nth-child(3){animation:card-in .62s 1.04s cubic-bezier(.18,.78,.25,1) both}
+    .ready .certification{animation:settle-in .62s 1.2s cubic-bezier(.18,.78,.25,1) both}
+    .ready .badge{animation:badge-in .55s 1.48s cubic-bezier(.18,.78,.25,1) both}
+    @keyframes headline-in{to{clip-path:inset(0);transform:translateY(0)}}
+    @keyframes settle-in{to{opacity:1;transform:translateY(0)}}
+    @keyframes card-in{0%{opacity:0;transform:rotate(0deg) translateX(var(--offset)) translateY(38px)}100%{opacity:1;transform:rotate(var(--tilt)) translateX(var(--offset)) translateY(0)}}
+    @keyframes badge-in{0%{opacity:0;transform:translateY(12px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:1023px){
+      body{overflow:auto}
+      .screen{min-height:100svh}
+      .scene{position:relative;top:auto;left:auto;width:100%;height:auto;min-height:100svh;overflow:hidden;transform:none;padding:54px 28px 38px}
+      .art{object-position:62% center;opacity:.75}
+      .shade{background:linear-gradient(180deg,rgba(13,14,18,.9),rgba(13,14,18,.72) 44%,rgba(13,14,18,.87)),linear-gradient(90deg,rgba(13,14,18,.45),transparent)}
+      .headline{position:relative;top:auto;left:auto;width:100%;font-size:clamp(48px,9.4vw,92px);line-height:.98}
+      .columns{position:relative;top:auto;left:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:clamp(90px,16vh,165px) 0 0;max-width:720px}
+      .column h2{margin-bottom:14px;font-size:15px}
+      .column a,.column p{max-width:100%;margin-bottom:10px;font-size:13px}
+      .certification{position:relative;top:auto;left:auto;width:min(100%,520px);margin-top:34px;font-size:13px}
+      .certification-title{font-size:15px}
+      .certification-name{max-width:100%}
+      .badge{position:relative;top:auto;left:auto;width:max-content;min-width:190px;margin-top:18px;padding:12px 16px;border-radius:12px}
+      .badge svg{width:26px;height:26px}
+      .badge-label strong{font-size:12px}.badge-label span{font-size:10px}
+      .features{position:relative;top:auto;right:auto;align-items:flex-end;width:min(100%,500px);margin:32px 0 0 auto;gap:12px}
+      .feature,.feature:nth-child(1),.feature:nth-child(2),.feature:nth-child(3){width:min(82%,340px);min-height:72px;padding:13px 16px;border-radius:13px;gap:13px}
+      .feature svg{width:23px;height:23px}.feature span{font-size:14px}
+      .ready .columns{animation-delay:.4s}.ready .certification{animation-delay:1.2s}.ready .badge{animation-delay:1.45s}
+    }
+    @media(max-width:600px){
+      .scene{padding:44px 21px 30px}
+      .headline{font-size:clamp(43px,10.5vw,66px);letter-spacing:-.06em}
+      .columns{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:23px;margin-top:clamp(75px,13vh,120px)}
+      .column:last-child{grid-column:1/-1}
+      .features{margin-top:28px}
+      .feature,.feature:nth-child(1),.feature:nth-child(2),.feature:nth-child(3){width:min(92%,330px)}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.headline.reveal span{clip-path:none;transform:none}}
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <footer class="scene" aria-label="Rovin footer">
+      <img class="art" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/6e8f5228-3a76-453d-a3de-610a8f8cfc09.webp" alt="" fetchpriority="high">
+      <div class="shade" aria-hidden="true"></div>
+
+      <h1 class="headline reveal"><span class="line-one">Your Passport to see</span><span class="line-two">the World</span></h1>
+
+      <nav class="columns reveal" aria-label="Footer links">
+        <section class="column"><h2>Legal</h2><a href="#privacy-policy">Privacy Policy</a><a href="#terms-of-service">Terms of Service</a></section>
+        <section class="column"><h2>Our Address</h2><p>14 Quay Street, Leith</p><p>EH6 6LX, UK</p></section>
+        <section class="column"><h2>Rovin</h2><a href="#travel-cards">Travel Cards</a><a href="#global-wallets">Global Wallets</a></section>
+      </nav>
+
+      <section class="certification reveal" aria-label="Certification">
+        <h2 class="certification-title">We are certified by:</h2>
+        <p class="certification-name">The Payment Card Industry<br>Data Security Standard</p>
+      </section>
+      <div class="badge reveal" aria-label="Secure certified">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 5v6c0 5.1-3.3 9.2-8 11-4.7-1.8-8-5.9-8-11V5l8-3zm0 3.1L7 7v4c0 3.5 2 6.4 5 7.9 3-1.5 5-4.4 5-7.9V7l-5-1.9zm-1.1 9.6-2.5-2.5 1.4-1.4.9.9 3.4-3.4 1.4 1.4-4.6 4.6z"/></svg>
+        <span class="badge-label"><strong>SECURE</strong><span>CERTIFIED</span></span>
+      </div>
+
+      <aside class="features" aria-label="Rovin features">
+        <article class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M3 9h18M6 15h4"/></svg><span>Global Physical and<br>Virtual Cards</span></article>
+        <article class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/><path d="M4 5v14"/></svg><span>Local and<br>International payment</span></article>
+        <article class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.8 5l3.5.4.4 3.5 2.2 3.1-2.2 3.1-.4 3.5-3.5.4-2.8 2.2-2.8-2.2-3.5-.4-.4-3.5L3.1 12l2.2-3.1.4-3.5L9.2 5 12 2.8z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg><span>Travel and Lifestyle<br>friendly features</span></article>
+      </aside>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const updateScale = () => document.documentElement.style.setProperty('--scene-scale', String(Math.min(window.innerWidth / 1596, window.innerHeight / 986)));
+      updateScale();
+      window.addEventListener('resize', updateScale, { passive: true });
+      const reveal = () => document.documentElement.classList.add('ready');
+      if (reduced.matches) reveal();
+      else requestAnimationFrame(() => requestAnimationFrame(reveal));
+      reduced.addEventListener('change', () => { if (reduced.matches) reveal(); });
+    })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, Minus, Plus, Share2, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Download, Minus, Plus, Share2, X } from 'lucide-react';
 import { galleryAlbums } from '../data/tapsaDayAlbum';
 import type { PhotoItem } from '../types';
 
@@ -97,12 +97,7 @@ export const AlbumDetailPage: React.FC = () => {
   if (!album) return <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center gap-4 px-6 text-center"><h1 className="font-display text-2xl font-bold text-forest-950">Album not found</h1><p className="text-body-grey">The requested photo album could not be found.</p><Link href="/publication/gallery" className="rounded-lg bg-forest-950 px-5 py-3 text-sm font-bold text-white">Back to Gallery</Link></div>;
 
   return <div className="flex min-h-screen flex-col bg-surface">
-    <section className="bg-forest-950 py-12 text-white sm:py-16"><div className="mx-auto flex max-w-7xl flex-col items-start gap-4 px-5 sm:px-8 lg:px-10">
-      <Link href="/publication/gallery" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white/85 hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to Gallery</Link>
-      <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider">{album.occasion} · {album.date}</span>
-      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{album.title}</h1>
-      <p className="text-sm text-white/85">{photos.length} archive photos. Select a photo to view it full screen.</p>
-    </div></section>
+    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">{album.title}</h1></div>
 
     <section aria-label="Album photos" className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
       <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">{photos.map((photo, index) => <button key={photo.id} ref={(node) => { thumbRefs.current[index] = node; }} type="button" onClick={() => { returnFocusIndex.current = index; setPhoto(index); }} aria-label={`Open photo ${index + 1} of ${photos.length}`} className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl border border-outline bg-mint text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-700">

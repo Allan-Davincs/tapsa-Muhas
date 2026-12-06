@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Compass, Target, BookOpen, Users, ShieldCheck, Award } from 'lucide-react';
+import { ArrowRight, Compass, Target, BookOpen } from 'lucide-react';
 
 const sections = [
   { id: 'story', label: 'Our Story' },
   { id: 'vision-mission', label: 'Vision & Mission' },
   { id: 'objectives', label: 'Objectives' },
-  { id: 'values', label: 'Core Values' },
 ];
 
 const objectives = [
@@ -50,17 +48,9 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <section className="relative isolate flex min-h-[300px] items-center overflow-hidden bg-forest-950 py-16 text-white sm:min-h-[340px] lg:min-h-[380px]">
-        <Image src="/images/tapsa-day/picture-outside.webp" alt="" fill sizes="100vw" priority className="-z-20 object-cover" style={{ objectPosition: '50% 48%' }} />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-950/95 via-forest-950/90 to-forest-900/70" aria-hidden="true" />
-        <div className="mx-auto w-full max-w-7xl px-5 text-center sm:px-8 lg:px-10">
-          <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white">Who We Are</span>
-          <h1 className="mx-auto mt-4 max-w-4xl font-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">Tanzania Pharmaceutical Students’ Association</h1>
-          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-white/90">MUHAS Chapter · Dar es Salaam, Tanzania</p>
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Tanzania Pharmaceutical Students’ Association</h1></div>
 
-      <nav aria-label="About sections" className="sticky top-16 z-30 border-b border-outline bg-white/95 backdrop-blur-sm">
+      <nav aria-label="About sections" className="sticky top-20 z-30 border-b border-outline bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-8 lg:px-10">
           {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined} className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeSection === id ? 'bg-mint text-forest-950' : 'text-body-grey'}`}>{label}</a>)}
           <span className="mx-1 h-6 w-px shrink-0 bg-outline" aria-hidden="true" />
@@ -118,21 +108,6 @@ export const AboutPage: React.FC = () => {
               <p className="text-sm leading-6 text-body-grey">{objective}</p>
             </li>)}
           </ol>
-          <p className="mt-4 text-xs text-body-grey">These are national TAPSA objectives from the supplied constitution. Chapter-specific objectives can be added when confirmed.</p>
-        </section>
-
-        <section id="values" aria-labelledby="values-title" className="scroll-mt-32">
-          <div className="mb-7 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-outline bg-mint text-emerald-800"><ShieldCheck className="h-5 w-5" aria-hidden="true" /></span>
-            <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Chapter guidance</p><h2 id="values-title" className="font-display text-2xl font-bold text-forest-950 sm:text-3xl">Core Values</h2></div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[1, 2, 3].map((index) => <article key={index} className="rounded-xl border border-dashed border-outline-strong bg-mint/40 p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-emerald-800"><Award className="h-5 w-5" aria-hidden="true" /></span>
-              <h3 className="mt-4 font-display font-bold text-forest-950">[Core value {index} to be provided]</h3>
-              <p className="mt-2 text-sm leading-6 text-body-grey">[Official value and description to be provided by TAPSA MUHAS.]</p>
-            </article>)}
-          </div>
         </section>
 
         <section className="flex flex-col justify-between gap-5 border-t border-outline pt-8 sm:flex-row sm:items-center">

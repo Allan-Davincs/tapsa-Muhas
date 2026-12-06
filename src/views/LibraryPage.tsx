@@ -42,7 +42,6 @@ function ResourceCard({ resource, view, query }: { resource: ResourceItem; view:
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-forest-950"><TypeIcon className="h-3.5 w-3.5" aria-hidden="true" />{resource.category}</span>
         {resource.access === 'Members only' ? <span className="inline-flex items-center gap-1 rounded-full border border-outline px-2.5 py-1 text-xs font-semibold text-body-grey"><LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />Members only</span> : resource.access === 'Public' ? <span className="rounded-full border border-outline px-2.5 py-1 text-xs font-semibold text-body-grey">Public</span> : <span className="rounded-full border border-dashed border-outline px-2.5 py-1 text-xs text-body-grey">Access not specified</span>}
-        <span className="rounded-full bg-mint/60 px-2.5 py-1 text-[11px] font-semibold text-body-grey">Sample record</span>
       </div>
       <h2 className="mt-3 font-display text-lg font-bold leading-snug text-forest-950"><Link href={`/publication/library/${resource.id}`} className="rounded hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><HighlightedText text={resource.title} query={query} /></Link></h2>
       <p className="mt-2 text-sm leading-6 text-body-grey"><HighlightedText text={resource.description} query={query} /></p>
@@ -53,11 +52,10 @@ function ResourceCard({ resource, view, query }: { resource: ResourceItem; view:
         <div><dt className="inline font-semibold">File: </dt><dd className="inline">{resource.fileType} · {resource.fileSize}</dd></div>
         <div><dt className="inline font-semibold">Date: </dt><dd className="inline">{resource.uploadedAt}</dd></div>
       </dl>
-      <p className="mt-3 text-xs text-body-grey">Sample download count: {resource.downloadsCount}</p>
     </div>
     <div className={`mt-5 flex items-center gap-2 border-t border-outline pt-4 ${view === 'list' ? 'sm:mt-0 sm:shrink-0 sm:border-0 sm:pt-0' : ''}`}>
       <Link href={`/publication/library/${resource.id}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-mint px-4 text-sm font-bold text-forest-950 hover:bg-mint-fresh focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Preview</Link>
-      {fileAvailable && resource.fileUrl ? <a href={resource.fileUrl} download className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Download className="h-4 w-4" aria-hidden="true" />Download</a> : <button type="button" disabled title={resource.access === 'Members only' ? 'Member access is not configured' : 'No downloadable file has been supplied for this sample record'} className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-outline bg-white px-4 text-sm font-bold text-body-grey opacity-70">{resource.access === 'Members only' ? 'Members only' : 'File unavailable'}</button>}
+      {fileAvailable && resource.fileUrl ? <a href={resource.fileUrl} download className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Download className="h-4 w-4" aria-hidden="true" />Download</a> : <button type="button" disabled title={resource.access === 'Members only' ? 'Member access is not configured' : 'No downloadable file has been supplied'} className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-outline bg-white px-4 text-sm font-bold text-body-grey opacity-70">{resource.access === 'Members only' ? 'Members only' : 'File unavailable'}</button>}
       <BookmarkButton resourceId={resource.id} />
     </div>
   </article>;
@@ -82,7 +80,7 @@ export const LibraryPage: React.FC = () => {
   useEffect(() => {
     let current = true;
     getResources().then((items) => {
-      if (current) setResources(items);
+      if (current) setResources(items.filter((item) => Boolean(item.fileUrl)));
     }).catch(() => {
       if (current) setLoadError(true);
     }).finally(() => {
@@ -184,13 +182,7 @@ export const LibraryPage: React.FC = () => {
   ].filter((chip): chip is { key: string; label: string } => Boolean(chip));
 
   return <div className="flex min-h-screen flex-col bg-surface">
-    <section className="bg-forest-950 py-12 text-white sm:py-16">
-      <div className="mx-auto max-w-7xl px-5 text-center sm:px-8 lg:px-10">
-        <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white">Digital repository · sample data</span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold sm:text-4xl">Library & Academic Resources</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/85">Search the resource records currently available in the portal. Only the constitution PDF has a file attached.</p>
-      </div>
-    </section>
+    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Library &amp; Academic Resources</h1></div>
 
     <section aria-label="Search and filter resources" className="border-b border-outline bg-mint/50 py-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -206,13 +198,13 @@ export const LibraryPage: React.FC = () => {
           <label><span className="sr-only">Filter by access</span><select aria-label="Filter by access" value={access} onChange={(event) => setAccess(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All access levels</option><option value="public">Public</option><option value="members-only">Members only</option><option value={unspecified}>Not specified</option></select></label>
           <label><span className="sr-only">Sort resources</span><select aria-label="Sort resources" value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value="latest">Sort: latest</option><option value="title">Sort: title</option><option value="downloads">Sort: download count</option></select></label>
         </div>
-        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-body-grey"><Filter className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Course, semester, and member-access fields are mostly absent from the sample records. Those filters become useful as verified metadata is added.</p>
+        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-body-grey"><Filter className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Course and semester filters apply when those details are provided.</p>
       </div>
     </section>
 
     <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-body-grey" aria-live="polite">{loading ? 'Loading resources…' : `${filteredResources.length} ${filteredResources.length === 1 ? 'sample resource' : 'sample resources'}`}</p>
+        <p className="text-sm text-body-grey" aria-live="polite">{loading ? 'Loading resources…' : `${filteredResources.length} ${filteredResources.length === 1 ? 'resource' : 'resources'}`}</p>
         <div role="group" aria-label="Resource layout" className="flex gap-2">
           <button type="button" onClick={() => setView('grid')} aria-label="Grid view" aria-pressed={view === 'grid'} className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-outline ${view === 'grid' ? 'bg-forest-950 text-white' : 'bg-white text-forest-950 hover:bg-mint'}`}><Grid2X2 className="h-4 w-4" aria-hidden="true" /></button>
           <button type="button" onClick={() => setView('list')} aria-label="List view" aria-pressed={view === 'list'} className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-outline ${view === 'list' ? 'bg-forest-950 text-white' : 'bg-white text-forest-950 hover:bg-mint'}`}><List className="h-4 w-4" aria-hidden="true" /></button>

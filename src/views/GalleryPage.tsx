@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Album, CalendarDays, Image as ImageIcon } from 'lucide-react';
+import { Album, CalendarDays } from 'lucide-react';
 import { galleryAlbums } from '../data/tapsaDayAlbum';
 
 const all = 'all';
@@ -27,13 +27,7 @@ export const GalleryPage: React.FC = () => {
   const clearChip = (key: string) => key === 'year' ? setYear(all) : setOccasion(all);
 
   return <div className="flex min-h-screen flex-col bg-surface">
-    <section className="bg-forest-950 py-12 text-white sm:py-16">
-      <div className="mx-auto max-w-7xl px-5 text-center sm:px-8 lg:px-10">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider"><ImageIcon className="h-4 w-4 text-lime-accent" aria-hidden="true" />Photo archive</span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold sm:text-4xl">TAPSA MUHAS Gallery</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/85">Albums are shown from the photos currently supplied to the portal. Dates and occasions are only shown when provided.</p>
-      </div>
-    </section>
+    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">TAPSA MUHAS Gallery</h1></div>
 
     <section aria-label="Filter photo albums" className="border-b border-outline bg-mint/45 py-5">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 sm:px-8 lg:px-10">

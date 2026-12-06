@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#150a05">
+  <title>solvane — Advancing Cell Science</title>
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-intro');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root{--stage:#150a05;--glow:#3a1a0c;--ink:#fbeee3;--apricot:#f1b98a;--muted:rgba(251,238,227,.55);--line:rgba(251,238,227,.22);--cream:#f6ece2;--cream-ink:#1d110a;--scene-scale:1;--ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--sheet:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_094757_95ba2255-48b2-4933-9e86-8adfe7a072ca.png&w=1000&q=85")}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;height:100%;overflow:hidden}
+    body{background:var(--stage);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .hero{position:absolute;top:50%;left:50%;width:1440px;height:900px;min-height:0;overflow:hidden;background:var(--stage);isolation:isolate;transform:translate(-50%,-50%) scale(var(--scene-scale));transform-origin:center}
+    .bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--stage) center/cover no-repeat url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd2ol7oe51mr4n9.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fadf7bc8c-e291-4faa-93f6-582944da24ee.png&w=1920&q=85")}
+    .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity .25s linear}
+    #vid{z-index:1}#vid2{z-index:0;transition:none}
+    #vid.on{opacity:1}
+    .shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(21,10,5,0) 55%,rgba(21,10,5,.42) 100%)}
+    .logo,.nav,.head,.rule,.card,.duo-card,.stat,.vsep,.copy,.cta{position:absolute}
+    .logo{top:7px;left:55px;z-index:5;display:flex;align-items:center;gap:13px;color:var(--ink);font:500 25px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;mix-blend-mode:difference}
+    .mark{width:34px;height:34px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+    .mark .dot{fill:var(--apricot);stroke:none}
+    .nav{top:1px;right:44px;z-index:5;display:flex;height:46px;align-items:center;gap:33px;padding:0 18px;border:1px solid var(--line);border-radius:16px;background:rgba(21,10,5,.35);backdrop-filter:blur(10px);font-size:15px}
+    .nav a{color:var(--ink);opacity:.92;text-decoration:none;transition:opacity .2s}.nav a:hover{opacity:1}
+    .burger{display:flex;width:28px;height:28px;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-6px;border:0;background:none;color:var(--ink);cursor:pointer}
+    .burger span{width:22px;height:1.5px;background:currentColor}
+    .head{right:44px;bottom:345px;left:44px;z-index:3;color:var(--ink);font-size:101px;font-weight:500;letter-spacing:-.035em;line-height:1;mix-blend-mode:difference}
+    .ln{display:block;height:101px;overflow:visible;white-space:nowrap}
+    .ln1{color:var(--apricot)}.ln2{padding-left:173px}
+    .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+    .w>span{display:inline-block}
+    .sp{display:inline-block;width:.24em}
+    .card{top:473px;left:645px;z-index:4;display:flex;width:316px;height:76px;align-items:center;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:rgba(21,10,5,.28);backdrop-filter:blur(8px);color:var(--ink);text-decoration:none}
+    .ph{flex:none;background-image:var(--sheet);background-size:200% 200%;background-repeat:no-repeat}
+    .ph.lab{width:108px;height:100%;background-position:0 18%}
+    .card p{flex:1;padding-left:14px;font-size:15px;line-height:1.47}
+    .sq{display:grid;flex:none;place-items:center;border:1px solid var(--line);border-radius:7px;background:rgba(21,10,5,.55);color:var(--ink)}
+    .sq svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .card .sq{width:50px;height:50px;margin-right:13px}
+    .rule{right:44px;bottom:290px;left:44px;z-index:3;height:1px;background:var(--line);transform-origin:left center}
+    .duo-card{bottom:68px;left:44px;z-index:4;width:160px;height:160px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+    .ph.duo{width:100%;height:100%;background-position:100% 0}
+    .stat{bottom:49px;z-index:4;width:170px;color:var(--ink)}
+    .s1{left:247px}.s2{left:459px}
+    .stat b{display:block;font:300 42px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+    .stat small{display:block;margin-top:10px;color:var(--muted);font-size:13px;letter-spacing:.02em}
+    .stat p{margin-top:14px;font-size:15px;line-height:1.5}
+    .stat .sq{width:34px;height:34px;margin-top:14px}
+    .vsep{bottom:100px;left:427px;z-index:4;width:1px;height:90px;background:var(--line)}
+    .copy{bottom:128px;left:690px;z-index:4;width:340px;font-size:17px;line-height:1.65}
+    .copy u{text-underline-offset:.2em;text-decoration-thickness:1px}
+    .cta{right:44px;bottom:116px;z-index:4;display:flex;height:52px;align-items:center;gap:26px;padding:0 5px 0 26px;border-radius:14px;background:var(--cream);color:var(--cream-ink);font-size:16px;font-weight:500;text-decoration:none;transition:transform .5s var(--ease)}
+    .cta:hover{transform:translateY(-2px)}
+    .cta .sq{width:48px;height:42px;border:0;border-radius:10px;background:#fff;color:var(--cream-ink)}
+    .fade{opacity:1}
+    .loader{display:none}
+    .js-intro .w>span{transform:translateY(112%)}
+    .js-intro .fade{opacity:0;transform:translateY(14px)}
+    .js-intro .rule{transform:scaleX(0)}
+    .loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0d0704;clip-path:inset(0 0 0 0)}
+    .loader-mark{width:30px;height:30px;animation:spin 1.2s linear infinite}
+    .loader-word{position:absolute;bottom:26px;font:500 13px "Inter Tight",Inter,sans-serif;letter-spacing:.01em}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:820px),(max-aspect-ratio:3/4){
+      .hero{top:0;left:0;width:100vw;height:100svh;min-height:560px;transform:none}
+      .bg{background-position:88% center}.bg video{object-position:88% center}
+      .shade{background:linear-gradient(180deg,rgba(21,10,5,.25) 0%,rgba(21,10,5,.55) 22%,rgba(21,10,5,.55) 48%,rgba(21,10,5,.2) 62%,rgba(21,10,5,.6) 100%)}
+      .logo{top:18px;left:20px;gap:10px;font-size:22px}.mark{width:28px;height:28px}
+      .nav{top:14px;right:16px;height:40px;padding:0 14px;border-radius:12px}.nav a{display:none}.burger{width:24px;height:24px;margin:0}.burger span{width:20px}
+      .head{top:24svh;right:20px;bottom:auto;left:20px;font-size:clamp(40px,12.4vw,64px);line-height:1.02}
+      .ln{height:auto;white-space:normal}.ln2{padding-left:0}
+      .card{top:auto;bottom:calc(330px + 3svh);left:20px;width:min(316px,calc(100vw - 40px));height:66px;border-radius:9px}
+      .ph.lab{width:92px}.card p{padding-left:12px;font-size:14px}.card .sq{width:42px;height:42px;margin-right:12px}
+      .rule{right:20px;bottom:300px;left:20px}
+      .copy{right:20px;bottom:212px;left:20px;width:auto;font-size:15px}
+      .cta{right:auto;bottom:148px;left:20px;height:48px;gap:20px;padding-left:22px;border-radius:12px;font-size:15px}
+      .cta .sq{width:44px;height:38px}
+      .duo-card{right:20px;bottom:24px;left:auto;width:100px;height:100px;border-radius:10px}
+      .stat{bottom:24px;width:auto}.s1{left:20px}.s2{left:calc(20px + 42vw)}
+      .stat b{font-size:32px}.stat small{margin-top:6px;font-size:11px}.stat p{display:none}.stat .sq{width:30px;height:30px;margin-top:10px}
+      .vsep{display:none}
+    }
+    @media(min-width:821px) and (max-width:1100px) and (min-aspect-ratio:3/4){.copy{width:300px}}
+    @media(prefers-reduced-motion:reduce){.loader{display:none!important}.loader-mark{animation:none!important}.bg video{display:none}.js-intro .w>span{transform:none}.js-intro .fade{opacity:1;transform:none}.js-intro .rule{transform:none}.cta{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="hero" id="science" aria-label="Solvane cell science">
+    <div class="bg" aria-hidden="true">
+      <video id="vid" muted playsinline preload="auto" crossorigin="anonymous" poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd2ol7oe51mr4n9.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fadf7bc8c-e291-4faa-93f6-582944da24ee.png&w=1920&q=85"></video>
+      <video id="vid2" muted playsinline preload="auto" crossorigin="anonymous" aria-hidden="true" poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd2ol7oe51mr4n9.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fadf7bc8c-e291-4faa-93f6-582944da24ee.png&w=1920&q=85"></video>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+
+    <a class="logo fade" href="#science" aria-label="solvane home">
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><path d="M3 17c4.7-6 9.3-6 14 0s9.3 6 14 0"/><circle class="dot" cx="17" cy="9" r="2.6"/></svg>
+      <span>solvane</span>
+    </a>
+    <nav class="nav fade" aria-label="Main navigation">
+      <a href="#research">Research</a><a href="#science">Science</a><a href="#about">About</a>
+      <button class="burger" type="button" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+
+    <h1 class="head" aria-label="Advancing Cell Science That Renews Every Body.">
+      <span class="ln ln1"><span class="w"><span>Advancing</span></span></span>
+      <span class="ln ln2"><span class="w"><span>Cell</span></span><span class="sp"></span><span class="w"><span>Science</span></span><span class="sp"></span><span class="w"><span>That</span></span><span class="sp"></span><span class="w"><span>Renews</span></span></span>
+      <span class="ln ln3"><span class="w"><span>Every</span></span><span class="sp"></span><span class="w"><span>Body.</span></span></span>
+    </h1>
+
+    <a class="card fade" href="#research" aria-label="From cells to longer lives. Learn about our research">
+      <span class="ph lab" role="img" aria-label="Scientist at a microscope"></span>
+      <p>From cells to<br>longer lives.</p>
+      <span class="sq" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 14 14 6M7 6h7v7"/></svg></span>
+    </a>
+
+    <div class="rule" aria-hidden="true"></div>
+    <div class="duo-card fade"><span class="ph duo" role="img" aria-label="Smiling couple"></span></div>
+
+    <section class="stat s1 fade" aria-label="Research progress statistic"><b>82%</b><small>RESEARCH PROGRESS</small><p>More durable cells,<br>healthier lives.</p><button class="sq" type="button" aria-label="Research progress"><svg viewBox="0 0 20 20"><path d="M6 14 14 6M7 6h7v7"/></svg></button></section>
+    <div class="vsep fade" aria-hidden="true"></div>
+    <section class="stat s2 fade" aria-label="Years statistic"><b>4–6</b><small>YEARS</small><p>Earlier insights,<br>faster therapies.</p><button class="sq" type="button" aria-label="Years"><svg viewBox="0 0 20 20"><path d="M6 14 14 6M7 6h7v7"/></svg></button></section>
+    <p class="copy fade"><u>Unlocking the biology of renewal</u> to help people live healthier, longer lives.</p>
+    <a class="cta fade" href="#research">Explore Our Science<span class="sq" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 14 14 6M7 6h7v7"/></svg></span></a>
+  </main>
+
+  <div class="loader" aria-hidden="true"><svg class="mark loader-mark" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.5"/><path d="M3 17c4.7-6 9.3-6 14 0s9.3 6 14 0"/><circle class="dot" cx="17" cy="9" r="2.6"/></svg><span class="loader-word">solvane</span></div>
+
+  <script>
+    (() => {
+      const VIDEO='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_153246_e82ad014-d624-4cfb-8c32-fa968f07f47f.mp4';
+      const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const loader=document.querySelector('.loader');
+      const videos=[document.getElementById('vid'),document.getElementById('vid2')];
+      videos.forEach(video=>{video.src=VIDEO;video.load()});
+      const scale=()=>document.documentElement.style.setProperty('--scene-scale',String(Math.min(innerWidth/1440,innerHeight/900)));
+      scale();window.addEventListener('resize',scale,{passive:true});
+
+      let didStart=false;
+      function startIntro(){
+        if(didStart)return;didStart=true;
+        if(reduce.matches){document.documentElement.classList.remove('js-intro');loader.remove();return}
+        const animations=[];
+        const add=(element,frames,options)=>{if(!element)return;const animation=element.animate(frames,{fill:'forwards',...options});animation.pause();animations.push(animation);return animation};
+        const easing='cubic-bezier(.16,1,.3,1)';
+        const loaderAnimation=add(loader,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(100% 0 0 0)'}],{delay:1050,duration:600,easing:'cubic-bezier(.65,0,.35,1)'});
+        document.querySelectorAll('.w>span').forEach((word,index)=>add(word,[{transform:'translateY(112%)'},{transform:'translateY(0)'}],{delay:[1450,1750,1950,2100,2250,2450,2600][index]??2750,duration:700,easing}));
+        document.querySelectorAll('.fade').forEach((element,index)=>add(element,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{delay:1700+index*80,duration:800,easing}));
+        add(document.querySelector('.rule'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:2050,duration:900,easing:'cubic-bezier(.65,0,.35,1)'});
+        animations.forEach(animation=>animation.play());
+        loaderAnimation?.finished.then(()=>loader.remove()).catch(()=>loader.remove());
+        Promise.allSettled(animations.map(animation=>animation.finished)).then(()=>document.documentElement.classList.remove('js-intro'));
+        window.setTimeout(playBackground,1050);
+      }
+
+      let current=videos[0],next=videos[1],busy=false,loopFrame=0;
+      function loop(){
+        if(!current.duration||!Number.isFinite(current.duration)){loopFrame=requestAnimationFrame(loop);return}
+        if(!busy&&current.currentTime>=current.duration-1.2){
+          busy=true;next.getAnimations().forEach(animation=>animation.cancel());next.style.opacity='0';next.currentTime=0;next.style.zIndex='2';current.style.zIndex='1';
+          next.play().then(()=>{
+            const crossfade=next.animate([{opacity:0},{opacity:1}],{duration:1200,easing:'ease-in-out',fill:'forwards'});
+            crossfade.finished.then(()=>{
+              current.pause();current.style.opacity='0';
+              const previous=current;current=next;next=previous;current.style.opacity='1';current.style.zIndex='2';next.style.zIndex='1';busy=false;
+            }).catch(()=>{busy=false});
+          }).catch(()=>{busy=false});
+        }
+        loopFrame=requestAnimationFrame(loop);
+      }
+      function playBackground(){
+        if(reduce.matches)return;
+        current.play().then(()=>{current.classList.add('on');loopFrame=requestAnimationFrame(loop)}).catch(()=>{});
+      }
+      videos[0].addEventListener('loadeddata',()=>{if(!reduce.matches)videos[0].classList.add('on')},{once:true});
+      document.fonts.ready.catch(()=>{}).finally(()=>startIntro());
+      window.setTimeout(startIntro,2500);
+      reduce.addEventListener('change',()=>{if(reduce.matches){cancelAnimationFrame(loopFrame);videos.forEach(video=>video.pause());loader.remove();document.documentElement.classList.remove('js-intro')}});
+    })();
+  </script>
+</body>
+</html>

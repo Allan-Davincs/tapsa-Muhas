@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Copy, Download, ExternalLink, FileText, Printer, Search } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, FileText, Printer, Search } from 'lucide-react';
 
 const constitutionPdf = '/files/constitution.pdf';
 const articles = [
@@ -63,14 +63,7 @@ export const ConstitutionPage: React.FC = () => {
 
   return (
     <div className="constitution-page flex min-h-screen flex-col bg-surface">
-      <section className="bg-forest-950 py-12 text-white sm:py-16">
-        <div className="mx-auto max-w-7xl px-5 text-center sm:px-8 lg:px-10">
-          <Link href="/about" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/85 hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" />About TAPSA</Link>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-lime-accent">Governing document</p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">TAPSA Constitution</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/85">The supplied national constitution, with the document’s article headings and an in-page PDF reader.</p>
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">TAPSA Constitution</h1></div>
 
       <section className="no-print border-b border-outline bg-mint/45">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
