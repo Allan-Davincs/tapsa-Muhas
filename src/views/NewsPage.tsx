@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { EventPoster } from '../components/events/EventPoster';
 import { useState, type FormEvent } from 'react';
 import type { PublicEvent, PublicNews } from '../lib/portal/public';
 import { sendPortalForm } from '../lib/portal/forms';
@@ -37,9 +38,12 @@ export function NewsPage({news,events}:{news:PublicNews[];events:PublicEvent[]})
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="events-heading" className="font-display text-2xl font-bold">Events</h2>
         <div className="flex gap-2" role="group" aria-label="Event period">{[true,false].map(value=><button type="button" key={String(value)} aria-pressed={upcoming===value} onClick={()=>setUpcoming(value)} className={upcoming===value?'min-h-11 rounded-lg bg-forest-950 px-4 font-semibold text-white':'min-h-11 rounded-lg border border-outline px-4 font-semibold'}>{value?'Upcoming':'Past'}</button>)}</div>
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">{visibleEvents.length?visibleEvents.map(item=><article key={item.id} className="rounded-lg border border-outline bg-white p-4">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{visibleEvents.length?visibleEvents.map(item=><article key={item.id} className="min-w-0 rounded-xl border border-outline bg-white">
+        {item.poster && <EventPoster poster={item.poster} title={item.title} sizes="(min-width: 640px) 50vw, 100vw" />}
+        <div className="p-4">
         <h3 className="font-bold">{item.title}</h3><p className="mt-1 text-sm text-body-grey"><time dateTime={item.date}>{item.date}</time>{item.time?' · '+item.time:''}{item.location?' · '+item.location:''}</p>
         {item.body&&<p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-body-grey">{item.body}</p>}
+        </div>
       </article>):<p aria-live="polite" className="text-sm text-body-grey">No {upcoming?'upcoming':'past'} events are listed.</p>}</div>
     </section>
     <section className="rounded-xl bg-forest-950 p-5 text-white sm:p-7">

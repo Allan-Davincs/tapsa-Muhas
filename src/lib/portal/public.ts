@@ -13,7 +13,7 @@ export const suppliedPortraits = [
 ];
 export type PublicLeader = typeof suppliedPortraits[number];
 export type PublicNews = { slug:string;title:string;category:string;body:string;date:string };
-export type PublicEvent = { id:string;title:string;body:string;date:string;time:string;location:string };
+export type PublicEvent = { id:string;title:string;body:string;date:string;time:string;location:string;poster?:string };
 
 const constitution: ResourceItem = {
   id:'4', title:'TAPSA Constitution 2021 (Revised 2025)', category:'Constitution & Guides', yearOfStudy:'All Years',

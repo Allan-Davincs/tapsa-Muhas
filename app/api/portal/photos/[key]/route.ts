@@ -10,11 +10,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
   try {
     const db = portalDb();
     const url = photoPath + key;
-    const [leaders, albums] = await Promise.all([
+    const [leaders, albums, events] = await Promise.all([
       db.from('portal_content').select('id').eq('status', 'published').eq('kind', 'leader').contains('data', { image: url }).limit(1),
       db.from('portal_content').select('id').eq('status', 'published').eq('kind', 'album').contains('data', { photos: [{ url }] }).limit(1),
+      db.from('portal_content').select('id').eq('status', 'published').eq('kind', 'event').contains('data', { poster: url }).limit(1),
     ]);
-    if (!leaders.data?.length && !albums.data?.length) return missing();
+    if (!leaders.data?.length && !albums.data?.length && !events.data?.length) return missing();
     return await readPortalPhoto(db, key);
   } catch {
     return missing();

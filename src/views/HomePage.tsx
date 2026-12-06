@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { BookOpen } from 'lucide-react';
 import type { PublicNews, PublicEvent, PublicLeader } from '../lib/portal/public';
 import type { ResourceItem } from '../types';
+import { EventPoster } from '../components/events/EventPoster';
 import { HeroSlideshow } from '../components/home/HeroSlideshow';
 import { HomeMotionBackdrop } from '../components/home/HomeMotion';
 import { ScrollReveal } from '../components/home/ScrollReveal';
@@ -86,8 +87,19 @@ export function HomePage({ news, events, resources, leaders }: {
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
             <ScrollReveal>
               <SectionTitle eyebrow="Chapter calendar" title="Upcoming events" detail="Confirmed event details will be posted here." />
-              <div className="home-panel p-6 text-emerald-50/85">No upcoming events have been published.</div>
-              <Link href="/news" className="mt-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Check news and announcements</Link>
+              {events.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {events.map(event => <article key={event.id} className="home-panel min-w-0">
+                  {event.poster && <EventPoster poster={event.poster} title={event.title} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
+                  <div className="p-5">
+                    <h3 className="font-display text-lg font-bold text-white">{event.title}</h3>
+                    <p className="mt-2 text-sm text-emerald-50/85">
+                      <time dateTime={event.date}>{event.date}</time>{event.time && ' · ' + event.time}{event.location && ' · ' + event.location}
+                    </p>
+                    {event.body && <p className="mt-2 line-clamp-3 text-sm leading-6 text-emerald-50/85">{event.body}</p>}
+                  </div>
+                </article>)}
+              </div> : <div className="home-panel p-6 text-emerald-50/85">No upcoming events have been published.</div>}
+              <Link href="/news#events-heading" className="mt-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Check news and announcements</Link>
             </ScrollReveal>
           </div>
         </section>

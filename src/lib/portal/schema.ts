@@ -37,7 +37,7 @@ const optionalMedia=z.union([z.literal(''),mediaUrl]).default('');
 const base=z.object({id:z.string().uuid().optional(),slug:txt(1,100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),title:txt(2,160),body:optional(18000),status:z.enum(states)});
 export const content=z.discriminatedUnion('kind',[
  base.extend({kind:z.literal('news'),data:z.object({category:z.enum(newsCategories)})}),
- base.extend({kind:z.literal('event'),data:z.object({date:z.string().date(),time:optional(40),location:optional(180)})}),
+ base.extend({kind:z.literal('event'),data:z.object({date:z.string().date(),time:optional(40),location:optional(180),poster:optionalMedia})}),
  base.extend({kind:z.literal('leader'),data:z.object({role:txt(2,100),term:optional(80),image:mediaUrl})}),
  base.extend({kind:z.literal('album'),data:z.object({date:optional(50),occasion:optional(80),photos:z.array(z.object({url:mediaUrl,caption:txt(1,250)})).min(1).max(30)})}),
  base.extend({kind:z.literal('resource'),data:z.object({category:z.enum(resourceTypes),yearOfStudy:z.enum(years),semester:optional(50),courseCode:optional(50),courseName:optional(120),academicYear:optional(32),fileType:txt(1,25),fileUrl:optionalMedia,driveFileId:z.union([z.literal(''),z.string().regex(/^[a-zA-Z0-9_-]{10,160}$/)]).default('')}).refine(x=>Boolean(x.fileUrl || x.driveFileId),'Attach a file.')}),

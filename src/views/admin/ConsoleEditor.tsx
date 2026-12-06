@@ -79,7 +79,7 @@ async function resizePhoto(file: File) {
   }
 }
 
-function PhotoUpload({ multiple, capacity, onAdd, onBusy }: { multiple?: boolean; capacity: number; onAdd: (url: string) => void; onBusy: (busy: boolean) => void }) {
+function PhotoUpload({ multiple, capacity, label, disabled, onAdd, onBusy }: { multiple?: boolean; capacity: number; label?: string; disabled?: boolean; onAdd: (url: string) => void; onBusy: (busy: boolean) => void }) {
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -120,10 +120,10 @@ function PhotoUpload({ multiple, capacity, onAdd, onBusy }: { multiple?: boolean
   }
 
   return <div>
-    <label htmlFor={id} aria-disabled={busy || capacity < 1} className={control + ' w-fit max-w-full cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary aria-disabled:opacity-50'}>
+    <label htmlFor={id} aria-disabled={disabled || busy || capacity < 1} className={control + ' w-fit max-w-full cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary aria-disabled:opacity-50'}>
       <ImagePlus size={17} aria-hidden="true" />
-      {busy ? 'Uploading…' : multiple ? 'Upload photos from device' : 'Upload portrait from device'}
-      <input id={id} className="sr-only" type="file" accept={photoAccept} multiple={multiple} disabled={busy || capacity < 1}
+      {busy ? 'Uploading…' : multiple ? 'Upload photos from device' : label ?? 'Upload portrait from device'}
+      <input id={id} className="sr-only" type="file" accept={photoAccept} multiple={multiple} disabled={disabled || busy || capacity < 1}
         onChange={event => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void upload(files); }} />
     </label>
     <p className="mt-1 text-xs text-slate-600">JPEG, PNG or WebP. Images are resized for the web.</p>
@@ -204,6 +204,7 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
   const data = (item?.data ?? {}) as Record<string, unknown>;
   const old = (key: string) => typeof data[key] === 'string' ? data[key] as string : '';
   const [image, setImage] = useState(old('image'));
+  const [poster, setPoster] = useState(old('poster'));
   const [photos, setPhotos] = useState<Photo[]>(Array.isArray(data.photos) ? data.photos : []);
   const [driveId, setDriveId] = useState(old('driveFileId'));
   const [fileError, setFileError] = useState('');
@@ -238,7 +239,7 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
     };
     const details = Object.fromEntries(keys[kind].map(key => [key, value(key)]));
     onSave({ id: item?.id, kind, title, slug, body: value('body'), status: value('status'),
-      data: { ...details, ...(kind === 'resource' && { driveFileId: driveId }), ...(kind === 'leader' && { image: image.trim() }), ...(kind === 'album' && { photos }) } });
+      data: { ...details, ...(kind === 'resource' && { driveFileId: driveId }), ...(kind === 'event' && { poster }), ...(kind === 'leader' && { image: image.trim() }), ...(kind === 'album' && { photos }) } });
   }
 
   return <form className={formClasses} onSubmit={submit} aria-busy={busy || uploadBusy}>
@@ -257,6 +258,15 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
     {kind === 'event' && <>
       <Field name="time" label="Time" initial={old('time')} placeholder="14:30 EAT" maxLength={40} />
       <Field name="location" label="Location" initial={old('location')} placeholder="MUHAS, Lecture Theatre 2" maxLength={180} />
+      <fieldset className="col-span-full min-w-0 space-y-3 rounded-xl border border-slate-200 p-3 sm:p-4">
+        <legend className="px-1 text-sm font-bold">Event poster (optional)</legend>
+        <PhotoUpload capacity={1} label={poster ? 'Replace poster from device' : 'Upload poster from device'} disabled={busy} onAdd={setPoster} onBusy={setUploadBusy} />
+        {poster && <div className="space-y-2">
+          <img src={photoPreview(poster)} alt="Current event poster" referrerPolicy="no-referrer"
+            className="max-h-72 w-full rounded-lg bg-slate-50 object-contain sm:w-auto" />
+          <button type="button" className={control + ' text-red-800'} disabled={busy || uploadBusy} onClick={() => setPoster('')}>Remove poster</button>
+        </div>}
+      </fieldset>
     </>}
     {kind === 'leader' && <>
       <Field name="role" label="Role *" initial={old('role')} placeholder="General Secretary" required maxLength={100} />
