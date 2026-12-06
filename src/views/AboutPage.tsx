@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StepStack, type Step } from '../components/ui/step-stack';
 
 const objectives = [
@@ -26,6 +26,16 @@ const milestones = [
 ];
 
 export const AboutPage: React.FC = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)');
+    const updateViewport = () => setIsMobile(query.matches);
+    updateViewport();
+    query.addEventListener('change', updateViewport);
+    return () => query.removeEventListener('change', updateViewport);
+  }, []);
+
   const aboutSteps: Step[] = [
     {
       label: "Our Story",
@@ -104,25 +114,77 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="-mt-1">
-        <StepStack
-          steps={aboutSteps}
-          marquee=""
-          length={2.2}
-          aspect={0.82}
-          radius={24}
-          tint="#147a32"
-          tintInk="#ffffff"
-          curl={100}
-          bounce={0.58}
-          marqueeClassName="text-[clamp(4.5rem,10vw,10rem)] leading-none font-light tracking-[-0.045em] text-white/25"
-        >
-          <div className="absolute inset-0 bg-forest-950/20" />
-          <span id="story" className="absolute top-[8%]" aria-hidden="true" />
-          <span id="vision-mission" className="absolute top-[38%]" aria-hidden="true" />
-          <span id="objectives" className="absolute top-[68%]" aria-hidden="true" />
-        </StepStack>
-      </div>
+      {isMobile ? (
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pb-12">
+          <section id="story" aria-labelledby="mobile-story-title" className="scroll-mt-24 rounded-2xl border border-white/70 bg-white/95 p-5 shadow-[0_16px_45px_rgba(5,46,22,.3)] backdrop-blur-md">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">National association history</p>
+            <h2 id="mobile-story-title" className="mt-2 font-display text-2xl font-bold text-forest-950">Our Story</h2>
+            <ol className="mt-5 space-y-4">
+              {milestones.map((milestone, index) => (
+                <li key={milestone.year} className="flex gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-950 text-xs font-bold text-lime-accent">{index + 1}</span>
+                  <div>
+                    <p className="text-sm font-bold text-emerald-700">{milestone.year}</p>
+                    <h3 className="mt-1 font-display font-bold text-forest-950">{milestone.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-body-grey">{milestone.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 rounded-lg bg-mint p-4 text-sm leading-6 text-body-grey">
+              MUHAS chapter history: chapter-specific milestones and dates are to be provided by TAPSA MUHAS.
+            </p>
+            <p className="mt-3 text-xs leading-5 text-body-grey">National milestones transcribed from the TAPSA Constitution (2021, revised 2025).</p>
+          </section>
+
+          <section id="vision-mission" aria-labelledby="mobile-vision-mission-title" className="scroll-mt-24 rounded-2xl border border-white/70 bg-white/95 p-5 shadow-[0_16px_45px_rgba(5,46,22,.3)] backdrop-blur-md">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">From Article 1 of the constitution</p>
+            <h2 id="mobile-vision-mission-title" className="mt-2 font-display text-2xl font-bold text-forest-950">Vision &amp; Mission</h2>
+            <article className="mt-5 rounded-xl border border-emerald-100 bg-gradient-to-br from-white to-mint p-4 shadow-sm">
+              <h3 className="font-display text-lg font-bold text-forest-950">Vision</h3>
+              <p className="mt-2 text-sm leading-6 text-body-grey">“To promote learning experience of pharmaceutical nature and hence forth provide the newly qualified Pharmacist with the basis of pharmaceutically oriented interactions amongst themselves, other members of health care and our clients, the patients.”</p>
+            </article>
+            <article className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-white to-mint p-4 shadow-sm">
+              <h3 className="font-display text-lg font-bold text-forest-950">Mission</h3>
+              <p className="mt-2 text-sm leading-6 text-body-grey">“To promote love and respect for learning, the pursuit of truth, and to ensure that every student understands his/her responsibility to educate himself/herself to the best of his/her capabilities and to search knowledge for the betterment of mankind and in so doing cherish and promote academic freedom.”</p>
+            </article>
+            <p className="mt-4 text-xs leading-5 text-body-grey">Source: national TAPSA Constitution, Article 1. A separate MUHAS chapter adaptation has not been supplied.</p>
+          </section>
+
+          <section id="objectives" aria-labelledby="mobile-objectives-title" className="scroll-mt-24 rounded-2xl border border-white/70 bg-white/95 p-5 shadow-[0_16px_45px_rgba(5,46,22,.3)] backdrop-blur-md">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Article 4 · National constitution</p>
+            <h2 id="mobile-objectives-title" className="mt-2 font-display text-2xl font-bold text-forest-950">Objectives</h2>
+            <ol className="mt-5 space-y-3">
+              {objectives.map((objective, index) => (
+                <li key={objective} className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-950 text-xs font-bold text-lime-accent">{index + 1}</span>
+                  <p className="text-sm leading-6 text-body-grey">{objective}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      ) : (
+        <div className="-mt-1">
+          <StepStack
+            steps={aboutSteps}
+            marquee=""
+            length={2.2}
+            aspect={0.82}
+            radius={24}
+            tint="#147a32"
+            tintInk="#ffffff"
+            curl={100}
+            bounce={0.58}
+            marqueeClassName="text-[clamp(4.5rem,10vw,10rem)] leading-none font-light tracking-[-0.045em] text-white/25"
+          >
+            <div className="absolute inset-0 bg-forest-950/20" />
+            <span id="story" className="absolute top-[8%]" aria-hidden="true" />
+            <span id="vision-mission" className="absolute top-[38%]" aria-hidden="true" />
+            <span id="objectives" className="absolute top-[68%]" aria-hidden="true" />
+          </StepStack>
+        </div>
+      )}
     </div>
   );
 };
