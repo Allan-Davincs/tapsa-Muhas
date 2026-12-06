@@ -188,7 +188,7 @@ export function AdminWorkspace({ screen, initialSubmission }: { screen: Screen; 
     </header>
 
     {academics && <div className="flex flex-wrap gap-2">
-      <Link className={control} href="/publication/library"><BookOpen size={17} aria-hidden="true" /> View student library</Link>
+      <Link className={control} href="/academics"><BookOpen size={17} aria-hidden="true" /> View student library</Link>
       <Link className={control} href={root + '/inbox?kind=resource-request'} prefetch={false}><Inbox size={17} aria-hidden="true" /> Student requests</Link>
     </div>}
     {screen === 'media' && <Link className={control} href={root + '/academics'} prefetch={false}><BookOpen size={17} aria-hidden="true" /> Manage academic resources</Link>}
@@ -289,7 +289,7 @@ export function AdminWorkspace({ screen, initialSubmission }: { screen: Screen; 
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button type="button" className={control} disabled={busy || Boolean(editor)} onClick={event => openEditor({ type: 'content', item: row }, event.currentTarget)}>Edit</button>
-                  {row.kind === 'resource' && row.status === 'published' && <Link className={control} href={'/publication/library/' + (row.slug === 'tapsa-constitution' ? '4' : row.id)}>View in library</Link>}
+                  {row.kind === 'resource' && row.status === 'published' && <Link className={control} href={'/academics/' + (row.slug === 'tapsa-constitution' ? '4' : row.id)}>View in library</Link>}
                   <button type="button" className={next === 'published' ? primary : control} disabled={busy || Boolean(editor)} onClick={() => contentStatus(row, next)}>{action}</button>
                   {row.status !== 'archived' && <button type="button" className={control + ' text-red-800'} disabled={busy || Boolean(editor)} onClick={() => contentStatus(row, 'archived')}><Archive size={15} aria-hidden="true" /> Archive</button>}
                 </div>

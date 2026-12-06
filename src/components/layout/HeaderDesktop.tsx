@@ -10,19 +10,14 @@ interface HeaderDesktopProps {
 }
 
 export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer }) => {
-  const onHome = usePathname() === '/';
+  const pathname = usePathname();
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [pubOpen, setPubOpen] = useState(false);
   const aboutRef = useRef<HTMLDivElement>(null);
-  const pubRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (aboutRef.current && !aboutRef.current.contains(event.target as Node)) {
         setAboutOpen(false);
-      }
-      if (pubRef.current && !pubRef.current.contains(event.target as Node)) {
-        setPubOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -33,7 +28,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
 
   return (
     <header className="site-chrome sticky top-0 z-40 hidden h-20 w-full border-b border-emerald-950/10 bg-white/95 shadow-sm backdrop-blur-md lg:block">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-8 px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-6 xl:gap-8 xl:px-8">
         {/* Zone 1: Brand Logo */}
         <Link
           href="/"
@@ -52,16 +47,14 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
 
         {/* Zone 2: Navigation Links */}
         <nav aria-label="Main navigation"
-          className="site-navigation flex items-center gap-6 text-sm font-semibold text-on-surface"
+          className="site-navigation flex items-center gap-5 xl:gap-6 text-sm font-semibold text-on-surface"
           onKeyDown={(event) => {
-            if (event.key !== 'Escape' || (!aboutOpen && !pubOpen)) return;
-            const trigger = aboutOpen ? aboutRef.current : pubRef.current;
+            if (event.key !== 'Escape' || !aboutOpen) return;
             setAboutOpen(false);
-            setPubOpen(false);
-            trigger?.querySelector('button')?.focus();
+            aboutRef.current?.querySelector('button')?.focus();
           }}
         >
-          <Link href="/" aria-current={onHome ? 'page' : undefined} className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
+          <Link href="/" aria-current={pathname === '/' ? 'page' : undefined} className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             Home
           </Link>
 
@@ -72,7 +65,6 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
               aria-expanded={aboutOpen}
               onClick={() => {
                 setAboutOpen(!aboutOpen);
-                setPubOpen(false);
               }}
               className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
             >
@@ -106,40 +98,14 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
             )}
           </div>
 
-          {/* Publication Dropdown */}
-          <div className="relative" ref={pubRef}>
-            <button
-              type="button"
-              aria-expanded={pubOpen}
-              onClick={() => {
-                setPubOpen(!pubOpen);
-                setAboutOpen(false);
-              }}
-              className={`flex items-center gap-1 ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-            >
-              <span>Publication</span>
-              {pubOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-            </button>
-            {pubOpen && (
-              <div className="absolute top-full left-0 mt-2 w-56 bg-surface border border-outline rounded-md shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <Link
-                  href="/publication/library"
-                  onClick={() => setPubOpen(false)}
-                  className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
-                >
-                  Library & Resources
-                </Link>
-                <Link
-                  href="/publication/gallery"
-                  onClick={() => setPubOpen(false)}
-                  className="block px-4 py-2.5 text-sm text-on-surface hover:bg-mint hover:text-primary transition-colors"
-                >
-                  Photo Gallery
-                </Link>
-              </div>
-            )}
-          </div>
-
+          <Link href="/academics" aria-current={pathname === '/academics' || pathname.startsWith('/academics/') ? 'page' : undefined}
+            onClick={() => setAboutOpen(false)} className={'flex min-h-11 shrink-0 items-center whitespace-nowrap py-2 transition-colors aria-[current=page]:text-emerald-800 ' + navHoverClass}>
+            Academics
+          </Link>
+          <Link href="/gallery" aria-current={pathname === '/gallery' || pathname.startsWith('/gallery/') ? 'page' : undefined}
+            onClick={() => setAboutOpen(false)} className={'flex min-h-11 shrink-0 items-center whitespace-nowrap py-2 transition-colors aria-[current=page]:text-emerald-800 ' + navHoverClass}>
+            Gallery
+          </Link>
           <Link href="/news" className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             News
           </Link>

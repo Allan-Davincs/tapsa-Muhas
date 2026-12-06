@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X, Minus, Plus, BookOpen, Users, FileText, Image, Newspaper, Briefcase, Phone, Home, UserPlus } from 'lucide-react';
 
 interface HeaderDrawerMobileProps {
@@ -16,7 +17,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
   onOpenDrawer,
 }) => {
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [pubOpen, setPubOpen] = useState(false);
+  const pathname = usePathname();
   return (
     <>
       {/* Mobile Top Header */}
@@ -83,7 +84,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
             </div>
 
             {/* Drawer Links */}
-            <div className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
+            <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
               <Link
                 href="/"
                 onClick={onCloseDrawer}
@@ -132,38 +133,25 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                 )}
               </div>
 
-              {/* Publication Accordion */}
-              <div>
-                <button
-                  onClick={() => setPubOpen(!pubOpen)}
-                  className="w-full flex items-center justify-between px-3 py-3 rounded-lg text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary transition-colors min-h-[44px]"
-                >
-                  <div className="flex items-center gap-3">
-                    <BookOpen className="w-5 h-5 text-primary" />
-                    <span>Publication</span>
-                  </div>
-                  {pubOpen ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-                </button>
-                {pubOpen && (
-                  <div className="pl-11 space-y-1 mt-1">
-                    <Link
-                      href="/publication/library"
-                      onClick={onCloseDrawer}
-                      className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
-                    >
-                      Library & Resources
-                    </Link>
-                    <Link
-                      href="/publication/gallery"
-                      onClick={onCloseDrawer}
-                      className="block px-3 py-2 text-sm text-body-grey hover:text-primary rounded-md hover:bg-mint min-h-[40px]"
-                    >
-                      Photo Gallery
-                    </Link>
-                  </div>
-                )}
-              </div>
+              <Link
+                href="/academics"
+                aria-current={pathname === '/academics' || pathname.startsWith('/academics/') ? 'page' : undefined}
+                onClick={onCloseDrawer}
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary aria-[current=page]:bg-mint"
+              >
+                <BookOpen className="size-5 text-primary" aria-hidden="true" />
+                <span>Academics</span>
+              </Link>
 
+              <Link
+                href="/gallery"
+                aria-current={pathname === '/gallery' || pathname.startsWith('/gallery/') ? 'page' : undefined}
+                onClick={onCloseDrawer}
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-on-surface hover:bg-mint hover:text-primary aria-[current=page]:bg-mint"
+              >
+                <Image className="size-5 text-primary" aria-hidden="true" />
+                <span>Gallery</span>
+              </Link>
               <Link
                 href="/news"
                 onClick={onCloseDrawer}
@@ -190,7 +178,7 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
                 <Phone className="w-5 h-5 text-primary" />
                 <span>Contact Us</span>
               </Link>
-            </div>
+            </nav>
 
             {/* Drawer Footer CTA */}
             <div className="p-4 border-t border-outline bg-mint/50 space-y-3">

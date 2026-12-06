@@ -9,7 +9,7 @@ const sphereArt = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwI
 
 const columns = [
   { title: 'Chapter', links: [{ label: 'About TAPSA MUHAS', href: '/about' }, { label: 'Leadership', href: '/about/leadership' }, { label: 'Constitution', href: '/about/constitution' }] },
-  { title: 'Resources', links: [{ label: 'Library', href: '/publication/library' }, { label: 'News & events', href: '/news' }, { label: 'Photo gallery', href: '/publication/gallery' }, { label: 'Services', href: '/services' }] },
+  { title: 'Resources', links: [{ label: 'Academics', href: '/academics' }, { label: 'News & events', href: '/news' }, { label: 'Gallery', href: '/gallery' }, { label: 'Services', href: '/services' }] },
 ];
 
 const footerLink = 'inline-flex min-h-10 items-center rounded text-sm text-emerald-50/85 hover:text-lime-accent focus-visible:outline-lime-accent';

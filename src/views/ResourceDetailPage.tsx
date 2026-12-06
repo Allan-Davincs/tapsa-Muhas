@@ -10,7 +10,7 @@ export const ResourceDetailPage: React.FC<{ id:string; resources:ResourceItem[] 
   const resource = resources.find((item) => item.id === id && Boolean(item.fileUrl));
 
   if (!resource) return <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center gap-4 px-5 py-28 text-center">
-    <BookOpen className="h-10 w-10 text-emerald-800" aria-hidden="true" /><h1 className="font-display text-2xl font-bold text-forest-950">Resource not found</h1><p className="text-body-grey">The requested resource is unavailable.</p><Link href="/publication/library" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-white">Back to library</Link>
+    <BookOpen className="h-10 w-10 text-emerald-800" aria-hidden="true" /><h1 className="font-display text-2xl font-bold text-forest-950">Resource not found</h1><p className="text-body-grey">The requested resource is unavailable.</p><Link href="/academics" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-white">Back to library</Link>
   </div>;
 
   const canPreview = Boolean(resource.fileUrl?.startsWith('/files/') && resource.fileType.toUpperCase() === 'PDF');
@@ -34,9 +34,9 @@ export const ResourceDetailPage: React.FC<{ id:string; resources:ResourceItem[] 
         </section>
 
         <section aria-labelledby="related-title" className="mt-10">
-          <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Continue exploring</p><h2 id="related-title" className="mt-1 font-display text-xl font-bold text-forest-950">Related materials</h2></div><Link href="/publication/library" className="text-sm font-semibold text-link-blue hover:underline">All resources</Link></div>
+          <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Continue exploring</p><h2 id="related-title" className="mt-1 font-display text-xl font-bold text-forest-950">Related materials</h2></div><Link href="/academics" className="text-sm font-semibold text-link-blue hover:underline">All resources</Link></div>
           {related.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {related.map((item) => <Link key={item.id} href={`/publication/library/${item.id}`} className="rounded-xl border border-outline bg-white p-4 hover:bg-mint/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span className="text-xs font-semibold text-emerald-800">{item.category}</span><span className="mt-2 block font-display font-bold leading-snug text-forest-950">{item.title}</span></Link>)}
+            {related.map((item) => <Link key={item.id} href={`/academics/${item.id}`} className="rounded-xl border border-outline bg-white p-4 hover:bg-mint/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span className="text-xs font-semibold text-emerald-800">{item.category}</span><span className="mt-2 block font-display font-bold leading-snug text-forest-950">{item.title}</span></Link>)}
           </div> : <p className="mt-4 rounded-xl border border-outline bg-mint/30 p-4 text-sm text-body-grey">There are no related documents available.</p>}
         </section>
       </div>
@@ -61,7 +61,7 @@ export const ResourceDetailPage: React.FC<{ id:string; resources:ResourceItem[] 
           <button type="button" onClick={shareWhatsApp} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-outline px-3 text-sm font-semibold text-forest-950 hover:bg-mint"><Share2 className="h-4 w-4" aria-hidden="true" />Share with WhatsApp</button>
           <a href={`mailto:tapsamuhas2019@gmail.com?subject=${encodeURIComponent(`Resource report: ${resource.title}`)}`} className="mt-3 inline-flex min-h-10 items-center text-xs font-semibold text-link-blue underline">Report a problem</a>
         </section>
-        <Link href="/publication/library#request-material-title" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link-blue hover:underline">Request a different material</Link>
+        <Link href="/academics#request-material-title" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link-blue hover:underline">Request a different material</Link>
       </aside>
     </div>
   </div>;

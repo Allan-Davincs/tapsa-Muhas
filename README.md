@@ -30,10 +30,10 @@ pnpm build
 - `/about` — Who We Are (Story, Mission, Vision, Objectives, Core Values)
 - `/about/leadership` — Executive Leadership directory
 - `/about/constitution` — Governing TAPSA MUHAS Constitution
-- `/publication/library` — Digital Library & Resource Repository with search and filters
-- `/publication/library/[id]` — Resource Detail view with download action
-- `/publication/gallery` — Photo Albums archive
-- `/publication/gallery/[slug]` — Album detail with full Lightbox (keyboard + swipe support)
+- `/academics` — Digital Library & Resource Repository with search and filters
+- `/academics/[id]` — Resource Detail view with download action
+- `/gallery` — Photo Albums archive
+- `/gallery/[slug]` — Album detail with full Lightbox (keyboard + swipe support)
 - `/news` — Bulletin with category tabs (All, Announcements, Opportunities, Events) and search
 - `/news/[slug]` — Article Detail view
 - `/services` — Student Services (Stationery, Printing, Mentorship)

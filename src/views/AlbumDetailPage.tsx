@@ -92,10 +92,10 @@ export const AlbumDetailPage: React.FC<{ album?:PublicAlbum }> = ({album}) => {
     } catch { setShareStatus('Sharing was cancelled'); }
   };
 
-  if (!album) return <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center gap-4 px-6 text-center"><h1 className="font-display text-2xl font-bold text-forest-950">Album not found</h1><p className="text-body-grey">The requested photo album could not be found.</p><Link href="/publication/gallery" className="rounded-lg bg-forest-950 px-5 py-3 text-sm font-bold text-white">Back to Gallery</Link></div>;
+  if (!album) return <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center gap-4 px-6 text-center"><h1 className="font-display text-2xl font-bold text-forest-950">Album not found</h1><p className="text-body-grey">The requested photo album could not be found.</p><Link href="/gallery" className="rounded-lg bg-forest-950 px-5 py-3 text-sm font-bold text-white">Back to Gallery</Link></div>;
 
   return <div className="flex min-h-screen flex-col bg-surface">
-    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">{album.title}</h1></div>
+    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><Link href="/gallery" className="mb-3 inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 hover:underline">Back to Gallery</Link><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">{album.title}</h1></div>
 
     <section aria-label="Album photos" className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
       <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">{photos.map((photo, index) => <button key={photo.id} ref={(node) => { thumbRefs.current[index] = node; }} type="button" onClick={() => { returnFocusIndex.current = index; setPhoto(index); }} aria-label={`Open photo ${index + 1} of ${photos.length}`} className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl border border-outline bg-mint text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-700">

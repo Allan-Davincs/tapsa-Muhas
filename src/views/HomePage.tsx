@@ -109,11 +109,11 @@ export function HomePage({ news, events, resources, leaders }: {
             <ScrollReveal>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <SectionTitle eyebrow="Study resources" title="Library" detail="Browse the verified documents currently available." />
-                <Link href="/publication/library" className="mb-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Browse library</Link>
+                <Link href="/academics" className="mb-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Browse library</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {resources.map((resource) => (
-                  <Link key={resource.id} href={`/publication/library/${resource.id}`} className="group flex min-h-48 flex-col home-panel p-5 transition-colors hover:border-emerald-300 hover:bg-emerald-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <Link key={resource.id} href={`/academics/${resource.id}`} className="group flex min-h-48 flex-col home-panel p-5 transition-colors hover:border-emerald-300 hover:bg-emerald-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <BookOpen className="h-5 w-5 text-lime-accent" aria-hidden="true" />
                     </div>

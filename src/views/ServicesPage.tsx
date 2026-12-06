@@ -39,6 +39,6 @@ export const ServicesPage: React.FC = () => {
         ['Are these services currently available?', 'Availability can change. Contact TAPSA to confirm what is currently offered.'],
         ['How do I get the latest prices?', 'Use the WhatsApp inquiry button for stationery pricing and availability.'],
         ['Are these forms sent automatically?', 'Yes. Submitted requests go to the TAPSA admin inbox.'],
-      ].map(([question, answer]) => <details key={question} className="rounded-lg border border-outline bg-white p-4"><summary className="min-h-8 cursor-pointer font-semibold text-forest-950">{question}</summary><p className="pt-2 text-sm leading-6 text-body-grey">{answer}</p></details>)}</div><Link href="/publication/library" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-link-blue">Browse library</Link></div></div></section>
+      ].map(([question, answer]) => <details key={question} className="rounded-lg border border-outline bg-white p-4"><summary className="min-h-8 cursor-pointer font-semibold text-forest-950">{question}</summary><p className="pt-2 text-sm leading-6 text-body-grey">{answer}</p></details>)}</div><Link href="/academics" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-link-blue">Browse library</Link></div></div></section>
   </div>;
 };

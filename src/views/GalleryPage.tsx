@@ -50,7 +50,7 @@ export const GalleryPage: React.FC<{ albums:PublicAlbum[] }> = ({albums}) => {
       <p className="mb-5 text-sm text-body-grey" aria-live="polite">{filteredAlbums.length} {filteredAlbums.length === 1 ? 'album' : 'albums'}</p>
       {filteredAlbums.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredAlbums.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-outline bg-white">
-          <Link href={`/publication/gallery/${item.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Link href={`/gallery/${item.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <div className="relative aspect-[16/10] overflow-hidden bg-mint">
               <Image src={item.coverImage} alt={item.title+" cover photo"} unoptimized={directPhoto(item.coverImage)} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
               <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-forest-950/90 px-3 py-1.5 text-xs font-bold text-white"><Album className="h-3.5 w-3.5" aria-hidden="true" />{item.photosCount} photos</span>

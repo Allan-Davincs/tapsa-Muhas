@@ -45,7 +45,7 @@ function ResourceCard({ resource, view, query }: { resource: ResourceItem; view:
         <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-forest-950"><TypeIcon className="h-3.5 w-3.5" aria-hidden="true" />{resource.category}</span>
         {resource.access === 'Members only' ? <span className="inline-flex items-center gap-1 rounded-full border border-outline px-2.5 py-1 text-xs font-semibold text-body-grey"><LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />Members only</span> : resource.access === 'Public' ? <span className="rounded-full border border-outline px-2.5 py-1 text-xs font-semibold text-body-grey">Public</span> : <span className="rounded-full border border-dashed border-outline px-2.5 py-1 text-xs text-body-grey">Access not specified</span>}
       </div>
-      <h2 className="mt-3 font-display text-lg font-bold leading-snug text-forest-950"><Link href={`/publication/library/${resource.id}`} className="rounded hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><HighlightedText text={resource.title} query={query} /></Link></h2>
+      <h2 className="mt-3 font-display text-lg font-bold leading-snug text-forest-950"><Link href={`/academics/${resource.id}`} className="rounded hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><HighlightedText text={resource.title} query={query} /></Link></h2>
       <p className="mt-2 text-sm leading-6 text-body-grey"><HighlightedText text={resource.description} query={query} /></p>
       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-body-grey">
         {(resource.courseCode || resource.courseName) && <div><dt className="inline font-semibold">Course: </dt><dd className="inline">{[resource.courseCode, resource.courseName].filter(Boolean).join(' · ')}</dd></div>}
@@ -57,7 +57,7 @@ function ResourceCard({ resource, view, query }: { resource: ResourceItem; view:
       </dl>
     </div>
     <div className={`mt-5 flex flex-wrap items-center gap-2 border-t border-outline pt-4 ${view === 'list' ? 'sm:mt-0 sm:shrink-0 sm:border-0 sm:pt-0' : ''}`}>
-      <Link href={`/publication/library/${resource.id}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-mint px-4 text-sm font-bold text-forest-950 hover:bg-mint-fresh focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Preview</Link>
+      <Link href={`/academics/${resource.id}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-mint px-4 text-sm font-bold text-forest-950 hover:bg-mint-fresh focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Preview</Link>
       {fileAvailable && resource.fileUrl ? <a href={resource.fileUrl} download={resource.fileUrl.startsWith("/")||undefined} target={resource.fileUrl.startsWith("/")?undefined:"_blank"} rel={resource.fileUrl.startsWith("/")?undefined:"noopener noreferrer"} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Download className="h-4 w-4" aria-hidden="true" />{resource.fileUrl.startsWith("/")?"Download":"Open file"}</a> : <button type="button" disabled title={resource.access === 'Members only' ? 'Member access is not configured' : 'No downloadable file has been supplied'} className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-outline bg-white px-4 text-sm font-bold text-body-grey opacity-70">{resource.access === 'Members only' ? 'Members only' : 'File unavailable'}</button>}
       <BookmarkButton resourceId={resource.id} />
     </div>
@@ -186,7 +186,7 @@ export const LibraryPage: React.FC = () => {
   ].filter((chip): chip is { key: string; label: string } => Boolean(chip));
 
   return <div className="flex min-h-screen flex-col bg-surface">
-    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Library &amp; Academic Resources</h1></div>
+    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Academics</h1></div>
 
     <section aria-label="Search and filter resources" className="border-b border-outline bg-mint/50 py-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
