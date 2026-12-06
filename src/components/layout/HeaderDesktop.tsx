@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu } from 'lucide-react';
 
 interface HeaderDesktopProps {
@@ -9,6 +10,7 @@ interface HeaderDesktopProps {
 }
 
 export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer }) => {
+  const onHome = usePathname() === '/';
   const [aboutOpen, setAboutOpen] = useState(false);
   const [pubOpen, setPubOpen] = useState(false);
   const aboutRef = useRef<HTMLDivElement>(null);
@@ -39,24 +41,35 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
         >
             <img src="/images/tapsa-day/tapsa-logo.jpeg" alt="TAPSA logo" className="w-10 h-10 object-contain rounded-full border border-outline" />
           <div className="flex flex-col">
-            <span className={`text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0 font-display text-dark-green`}>
+            <span className={`nav-brand-name text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0 font-display text-dark-green`}>
               TAPSA MUHAS
             </span>
-            <span className={`text-[10px] tracking-wider uppercase font-semibold text-body-grey`}>
+            <span className={`nav-brand-motto text-[10px] tracking-wider uppercase font-semibold text-body-grey`}>
               RISE, SHINE
             </span>
           </div>
         </Link>
 
         {/* Zone 2: Navigation Links */}
-        <nav className={`flex items-center gap-6 text-sm font-semibold text-on-surface`}>
-          <Link href="/" className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
+        <nav aria-label="Main navigation"
+          className="site-navigation flex items-center gap-6 text-sm font-semibold text-on-surface"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || (!aboutOpen && !pubOpen)) return;
+            const trigger = aboutOpen ? aboutRef.current : pubRef.current;
+            setAboutOpen(false);
+            setPubOpen(false);
+            trigger?.querySelector('button')?.focus();
+          }}
+        >
+          <Link href="/" aria-current={onHome ? 'page' : undefined} className={`min-h-11 flex items-center ${navHoverClass} transition-colors whitespace-nowrap shrink-0 py-2`}>
             Home
           </Link>
 
           {/* About Dropdown */}
           <div className="relative" ref={aboutRef}>
             <button
+              type="button"
+              aria-expanded={aboutOpen}
               onClick={() => {
                 setAboutOpen(!aboutOpen);
                 setPubOpen(false);
@@ -96,6 +109,8 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
           {/* Publication Dropdown */}
           <div className="relative" ref={pubRef}>
             <button
+              type="button"
+              aria-expanded={pubOpen}
               onClick={() => {
                 setPubOpen(!pubOpen);
                 setAboutOpen(false);
@@ -138,7 +153,7 @@ export const HeaderDesktop: React.FC<HeaderDesktopProps> = ({ onOpenMobileDrawer
         <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/membership"
-            className="px-5 py-2.5 text-sm font-bold text-white bg-forest-950 rounded-md hover:bg-primary-hover transition-colors whitespace-nowrap shadow-sm min-h-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="nav-join-button px-5 py-2.5 text-sm font-bold text-white bg-forest-950 rounded-md hover:bg-primary-hover transition-colors whitespace-nowrap shadow-sm min-h-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Join TAPSA
           </Link>

@@ -9,6 +9,8 @@ import { Footer } from './Footer';
 export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
+  const isHome = pathname === '/';
+  const [heroBehindHeader, setHeroBehindHeader] = useState(true);
   const previousPath = useRef(pathname);
 
   useEffect(() => {
@@ -19,8 +21,19 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    if (!isHome) return;
+    const hero = document.querySelector('.home-hero');
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroBehindHeader(entry.isIntersecting);
+    }, { rootMargin: '-80px 0px 0px 0px' });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [isHome]);
+
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-dark-green">
+    <div data-home-navigation={isHome} data-hero-behind-header={isHome && heroBehindHeader} className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-dark-green">
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <HeaderDesktop onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
       <HeaderDrawerMobile

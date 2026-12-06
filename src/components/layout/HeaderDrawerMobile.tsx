@@ -28,10 +28,10 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
           >
             <img src="/images/tapsa-day/tapsa-logo.jpeg" alt="TAPSA logo" className="w-9 h-9 object-contain rounded-full border border-outline" />
             <div className="flex flex-col">
-              <span className="font-display text-base font-extrabold tracking-tight text-dark-green">
+              <span className="nav-brand-name font-display text-base font-extrabold tracking-tight text-dark-green">
                 TAPSA MUHAS
               </span>
-              <span className="text-[9px] font-semibold uppercase tracking-wider text-body-grey">
+              <span className="nav-brand-motto text-[9px] font-semibold uppercase tracking-wider text-body-grey">
                 RISE, SHINE
               </span>
             </div>
@@ -40,14 +40,15 @@ export const HeaderDrawerMobile: React.FC<HeaderDrawerMobileProps> = ({
           <div className="flex items-center gap-2">
             <Link
               href="/membership"
-              className="flex min-h-[44px] items-center justify-center rounded-md bg-forest-950 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-forest-900"
+              className="nav-join-button flex min-h-[44px] items-center justify-center rounded-md bg-forest-950 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-forest-900"
             >
               Join
             </Link>
               <button
               onClick={onOpenDrawer}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-on-surface hover:bg-mint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="nav-mobile-toggle flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-on-surface hover:bg-mint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Open Navigation Menu"
+              aria-expanded={isDrawerOpen}
             >
               <Menu className="w-6 h-6" />
             </button>

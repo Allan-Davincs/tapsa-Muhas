@@ -1,15 +1,34 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, BriefcaseBusiness, HeartHandshake, Users } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { sampleResources } from '../data/mockData';
 import { HeroSlideshow } from '../components/home/HeroSlideshow';
 import { ScrollReveal } from '../components/home/ScrollReveal';
 import { BackToTop } from '../components/home/BackToTop';
 
 const services = [
-  { title: 'Stationery & Printing', description: 'Information about student stationery and printing services.', Icon: BriefcaseBusiness },
-  { title: 'Academic Mentorship', description: 'Learn about peer mentorship opportunities.', Icon: HeartHandshake },
-  { title: 'Clinical Placement & Career Guidance', description: 'Explore placement and career guidance information listed by the chapter.', Icon: Users },
+  {
+    title: 'Stationery & Printing',
+    description: 'Information about student stationery and printing services.',
+    image: '/images/portal/stationery.jpeg',
+    alt: 'TAPSA MUHAS Stationery promotional artwork',
+    position: '50% 12%',
+  },
+  {
+    title: 'Academic Mentorship',
+    description: 'Learn about peer mentorship opportunities.',
+    image: '/images/portal/students-activity.webp',
+    alt: 'Students taking part in a TAPSA outreach activity',
+    position: '50% 52%',
+  },
+  {
+    title: 'Clinical Placement & Career Guidance',
+    description: 'Explore placement and career guidance information listed by the chapter.',
+    image: '/images/tapsa-day/tapsa-pharmacy-in-a-room.webp',
+    alt: 'Pharmacy students in white coats gathered in a lecture room',
+    position: '50% 64%',
+  },
 ];
 
 function SectionTitle({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
@@ -91,13 +110,30 @@ export const HomePage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
             <ScrollReveal>
               <SectionTitle eyebrow="Student support" title="Services and participation" detail="Learn about the services listed by the chapter and find the right contact route." />
-              <div className="grid gap-5 md:grid-cols-3">
-                {services.map(({ title, description, Icon }) => <article key={title} className="rounded-xl border border-outline bg-white p-6">
-                  <Icon className="h-7 w-7 text-emerald-800" aria-hidden="true" />
-                  <h3 className="mt-4 font-display text-lg font-bold text-forest-950">{title}</h3>
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-body-grey">{description}</p>
-                  <Link href="/services" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-link-blue hover:underline">Service details <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                </article>)}
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {services.map(({ title, description, image, alt, position }) => (
+                  <article key={title} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-outline bg-white shadow-sm">
+                    <div className="relative aspect-[8/5] overflow-hidden bg-mint">
+                      <Image
+                        src={image}
+                        alt={alt}
+                        fill
+                        sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
+                        style={{ objectPosition: position }}
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <h3 className="font-display text-lg font-bold leading-snug text-forest-950">{title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-body-grey">{description}</p>
+                      <div className="mt-auto pt-3">
+                        <Link href="/services" aria-label={`Service details: ${title}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-800 hover:underline">
+                          Service details <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
             </ScrollReveal>
           </div>
