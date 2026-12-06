@@ -1,3 +1,4 @@
+import { photoPathPattern } from './photos';
 import { z } from 'zod';
 
 export const kinds = ['news','event','resource','album','leader'] as const;
@@ -10,6 +11,7 @@ export const newsCategories = ['Announcements','Opportunities','Events','General
 
 export type ContentKind = typeof kinds[number];
 export type SubmissionKind = typeof submissionKinds[number];
+export const workspacePageSize = 40;
 const txt = (min: number, max: number) => z.string().trim().min(min).max(max);
 const optional = (max: number) => txt(0,max).default('');
 const email = z.string().trim().email().max(254).transform(value=>value.toLowerCase());
@@ -28,6 +30,7 @@ export const forms = {
 };
 
 const mediaUrl=txt(1,1000).refine(value=>{
+  if (photoPathPattern.test(value)) return true;
   if (/^\/(?:images|files)\/[a-z0-9._/-]+$/i.test(value) && !value.includes('..')) return true;
   try { const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password; } catch { return false; }
 },'Use a local asset path or an HTTPS URL.');
@@ -43,6 +46,8 @@ export const content=z.discriminatedUnion('kind',[
 export const operation=z.discriminatedUnion('action',[
  z.object({action:z.literal('content.save'),item:content}),
  z.object({action:z.literal('content.archive'),id:z.string().uuid()}),
+ z.object({action:z.literal('content.status'),id:z.string().uuid(),status:z.enum(states)}),
+ z.object({action:z.literal('membership.save'),id:z.string().uuid().optional(),item:forms.membership.omit({website:true})}),
  z.object({action:z.literal('submission.status'),id:z.string().uuid(),status:z.enum(submissionStates)}),
 ]);
 export type ContentItem=z.infer<typeof content>&{id:string;updated_at:string};

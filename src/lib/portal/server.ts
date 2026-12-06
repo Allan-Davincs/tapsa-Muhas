@@ -4,6 +4,7 @@ import { createHmac } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { NextRequest } from 'next/server';
 import type { ContentItem, ContentKind } from './schema';
+import { photoBucket } from './photos';
 
 export function portalDb() {
   const url=process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -36,4 +37,16 @@ export async function auditAuth(actor: string, action: string) {
   } catch {
     console.error('Portal audit storage is unavailable.');
   }
+}
+export async function readPortalPhoto(db: ReturnType<typeof portalDb>, key: string) {
+  const { data, error } = await db.storage.from(photoBucket).download(key);
+  if (error || !data) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const contentType = key.endsWith('.jpg') ? 'image/jpeg' : key.endsWith('.png') ? 'image/png' : 'image/webp';
+  return new Response(data, {
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'Content-Type': contentType,
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
 }
