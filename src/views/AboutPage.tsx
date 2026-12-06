@@ -1,14 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Compass, Target, BookOpen } from 'lucide-react';
-
-const sections = [
-  { id: 'story', label: 'Our Story' },
-  { id: 'vision-mission', label: 'Vision & Mission' },
-  { id: 'objectives', label: 'Objectives' },
-];
+import React from 'react';
+import { StepStack, type Step } from '../components/ui/step-stack';
 
 const objectives = [
   'To seek recognition of pharmaceutical students among fellow health professionals, students and the public at large.',
@@ -33,90 +26,102 @@ const milestones = [
 ];
 
 export const AboutPage: React.FC = () => {
-  const [activeSection, setActiveSection] = useState('story');
-
-  useEffect(() => {
-    const nodes = sections.map(({ id }) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
-    if (!('IntersectionObserver' in window) || !nodes.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActiveSection(visible[0].target.id);
-    }, { rootMargin: '-96px 0px -62% 0px', threshold: 0 });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  const aboutSteps: Step[] = [
+    {
+      label: "Our Story",
+      content: (
+        <div className="h-full w-full overflow-hidden bg-[var(--step-bg,#fff)] px-[7%] py-[5%] text-[var(--step-ink,#052e16)] [container-type:size]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--step-accent,#147a32)] sm:text-sm">National association history</span>
+          <h2 id="story-title" className="mt-2 font-display text-[clamp(2rem,5cqw,3rem)] font-bold leading-tight">Our Story</h2>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+            {milestones.map((milestone, index) => (
+              <li key={milestone.year} className="rounded-xl border border-[var(--step-track,#d1fae5)] p-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--step-accent,#147a32)] text-xs font-bold text-white">{index + 1}</span>
+                <p className="mt-2 text-xs font-bold text-[var(--step-accent,#147a32)]">{milestone.year}</p>
+                <p className="mt-1 text-sm font-bold leading-5">{milestone.title}</p>
+                <p className="mt-2 text-xs leading-5 text-[var(--step-mute,#475569)]">{milestone.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[11px] leading-4 text-[var(--step-mute,#475569)]">MUHAS chapter history: chapter-specific milestones are to be provided by TAPSA MUHAS.</p>
+        </div>
+      ),
+    },
+    {
+      label: "Vision and Mission",
+      content: (
+        <div className="h-full w-full overflow-hidden bg-[var(--step-bg,#fff)] px-[7%] py-[5%] text-[var(--step-ink,#052e16)] [container-type:size]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--step-accent,#147a32)] sm:text-sm">From Article 1 of the constitution</span>
+          <h2 id="vision-mission-title" className="mt-2 font-display text-[clamp(2rem,5cqw,3rem)] font-bold leading-tight">Vision &amp; Mission</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-[var(--step-track,#d1fae5)] p-4">
+              <h3 className="font-display text-xl font-bold">Vision</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--step-mute,#475569)]">“To promote learning experience of pharmaceutical nature and hence forth provide the newly qualified Pharmacist with the basis of pharmaceutically oriented interactions amongst themselves, other members of health care and our clients, the patients.”</p>
+            </div>
+            <div className="rounded-xl border border-[var(--step-track,#d1fae5)] p-4">
+              <h3 className="font-display text-xl font-bold">Mission</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--step-mute,#475569)]">“To promote love and respect for learning, the pursuit of truth, and to ensure that every student understands his/her responsibility to educate himself/herself to the best of his/her capabilities and to search knowledge for the betterment of mankind and in so doing cherish and promote academic freedom.”</p>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      label: "Objectives",
+      content: (
+        <div className="h-full w-full overflow-hidden bg-[var(--step-bg,#fff)] px-[6%] py-[4%] text-[var(--step-ink,#052e16)] [container-type:size]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--step-accent,#147a32)] sm:text-sm">Article 4 · National constitution</span>
+          <h2 id="objectives-title" className="mt-1 font-display text-[clamp(2rem,5cqw,3rem)] font-bold leading-tight">Objectives</h2>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {objectives.map((objective, index) => (
+              <div key={objective} className="flex items-start gap-2 rounded-lg border border-[var(--step-track,#d1fae5)] p-2 text-[10px] font-medium leading-4">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--step-accent,#147a32)] text-[9px] font-bold text-white">{index + 1}</span>
+                <span>{objective}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Tanzania Pharmaceutical Students’ Association</h1></div>
-
-      <nav aria-label="About sections" className="sticky top-20 z-30 border-b border-outline bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-8 lg:px-10">
-          {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined} className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeSection === id ? 'bg-mint text-forest-950' : 'text-body-grey'}`}>{label}</a>)}
-          <span className="mx-1 h-6 w-px shrink-0 bg-outline" aria-hidden="true" />
-          <Link href="/about/leadership" className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold text-body-grey hover:bg-mint hover:text-forest-950">Leadership</Link>
-          <Link href="/about/constitution" className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold text-body-grey hover:bg-mint hover:text-forest-950">Constitution</Link>
+    <div className="flex min-h-screen flex-col bg-transparent">
+      <section aria-labelledby="who-we-are-title" className="relative grid min-h-[56svh] place-items-center overflow-hidden px-5 text-center sm:min-h-[62svh] lg:px-10">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_65%,rgba(163,230,53,.16),transparent_34%)]" />
+        <div className="relative max-w-5xl">
+          <p className="text-sm font-bold uppercase tracking-[0.32em] text-lime-accent">Tanzania Pharmaceutical Students’ Association</p>
+          <h1 id="who-we-are-title" className="mt-5 font-display text-[clamp(4rem,12vw,9rem)] font-extrabold leading-[0.82] tracking-[-0.07em] text-white drop-shadow-[0_12px_35px_rgba(5,46,22,.7)]">
+            WHO ARE
+            <span className="block text-lime-accent">WE?</span>
+          </h1>
+          <p className="mx-auto mt-7 max-w-2xl text-base leading-7 text-white/90 sm:text-lg">
+            Learn about our story, vision, mission and national objectives.
+          </p>
+          <a href="#story" className="mx-auto mt-8 flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:translate-y-1 hover:border-lime-accent hover:text-lime-accent" aria-label="Scroll to Our Story">
+            <span aria-hidden="true" className="block h-3 w-3 rotate-45 border-b-2 border-r-2" />
+          </a>
         </div>
-      </nav>
+      </section>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-5 py-14 sm:px-8 sm:py-16">
-        <section id="story" aria-labelledby="story-title" className="scroll-mt-32">
-          <div className="mb-7 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-outline bg-mint text-emerald-800"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
-            <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">National association history</p><h2 id="story-title" className="font-display text-2xl font-bold text-forest-950 sm:text-3xl">Our Story</h2></div>
-          </div>
-          <ol className="ml-5 border-l-2 border-outline pl-7">
-            {milestones.map((milestone) => <li key={milestone.year} className="relative pb-8 last:pb-0">
-              <span className="absolute -left-[35px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-emerald-700 ring-2 ring-outline" aria-hidden="true" />
-              <p className="text-sm font-bold text-emerald-800">{milestone.year}</p>
-              <h3 className="mt-1 font-display text-lg font-bold text-forest-950">{milestone.title}</h3>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-body-grey">{milestone.text}</p>
-            </li>)}
-          </ol>
-          <div className="mt-7 rounded-xl border border-dashed border-outline-strong bg-mint/50 p-5">
-            <p className="font-semibold text-forest-950">MUHAS chapter history</p>
-            <p className="mt-1 text-sm leading-6 text-body-grey">[Chapter-specific milestones and dates to be provided by TAPSA MUHAS.]</p>
-          </div>
-          <p className="mt-4 text-xs text-body-grey">National milestones transcribed from the <Link href="/files/constitution.pdf" target="_blank" className="font-semibold text-link-blue underline">TAPSA Constitution (2021, revised 2025)</Link>.</p>
-        </section>
-
-        <section id="vision-mission" aria-labelledby="vision-mission-title" className="scroll-mt-32">
-          <div className="mb-7"><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">From Article 1 of the constitution</p><h2 id="vision-mission-title" className="mt-2 font-display text-2xl font-bold text-forest-950 sm:text-3xl">Vision & Mission</h2></div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <article className="flex flex-col gap-4 rounded-xl border border-outline bg-white p-6 sm:p-8">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mint text-emerald-800"><Compass className="h-6 w-6" aria-hidden="true" /></span>
-              <h3 className="font-display text-xl font-bold text-forest-950">Vision</h3>
-              <p className="text-sm leading-7 text-body-grey">“To promote learning experience of pharmaceutical nature and hence forth provide the newly qualified Pharmacist with the basis of pharmaceutically oriented interactions amongst themselves, other members of health care and our clients, the patients.”</p>
-            </article>
-            <article className="flex flex-col gap-4 rounded-xl border border-outline bg-white p-6 sm:p-8">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mint text-emerald-800"><Target className="h-6 w-6" aria-hidden="true" /></span>
-              <h3 className="font-display text-xl font-bold text-forest-950">Mission</h3>
-              <p className="text-sm leading-7 text-body-grey">“To promote love and respect for learning, the pursuit of truth, and to ensure that every student understands his/her responsibility to educate himself/herself to the best of his/her capabilities and to search knowledge for the betterment of mankind and in so doing cherish and promote academic freedom.”</p>
-            </article>
-          </div>
-          <p className="mt-4 text-xs text-body-grey">Source: national TAPSA Constitution, Article 1. The constitution provides the association’s statements; a separate MUHAS chapter adaptation has not been supplied.</p>
-        </section>
-
-        <section id="objectives" aria-labelledby="objectives-title" className="scroll-mt-32">
-          <div className="mb-7 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-outline bg-mint text-emerald-800"><Target className="h-5 w-5" aria-hidden="true" /></span>
-            <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Article 4 · National constitution</p><h2 id="objectives-title" className="font-display text-2xl font-bold text-forest-950 sm:text-3xl">Objectives</h2></div>
-          </div>
-          <ol className="grid gap-3 md:grid-cols-2">
-            {objectives.map((objective, index) => <li key={objective} className="flex items-start gap-3 rounded-xl border border-outline bg-white p-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint text-xs font-bold text-forest-950">{index + 1}</span>
-              <p className="text-sm leading-6 text-body-grey">{objective}</p>
-            </li>)}
-          </ol>
-        </section>
-
-        <section className="flex flex-col justify-between gap-5 border-t border-outline pt-8 sm:flex-row sm:items-center">
-          <div><h2 className="font-display text-xl font-bold text-forest-950">Explore the chapter</h2><p className="mt-1 text-sm text-body-grey">View the leadership directory or read the governing document.</p></div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/about/leadership" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 font-bold text-white hover:bg-primary-hover">Leadership</Link>
-            <Link href="/about/constitution" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline bg-white px-5 font-bold text-forest-950 hover:bg-mint">Constitution</Link>
-          </div>
-        </section>
+      <div className="-mt-1">
+        <StepStack
+          steps={aboutSteps}
+          marquee=""
+          length={2.2}
+          aspect={0.82}
+          radius={24}
+          tint="#147a32"
+          tintInk="#ffffff"
+          curl={100}
+          bounce={0.58}
+          marqueeClassName="text-[clamp(4.5rem,10vw,10rem)] leading-none font-light tracking-[-0.045em] text-white/25"
+        >
+          <div className="absolute inset-0 bg-forest-950/20" />
+          <span id="story" className="absolute top-[8%]" aria-hidden="true" />
+          <span id="vision-mission" className="absolute top-[38%]" aria-hidden="true" />
+          <span id="objectives" className="absolute top-[68%]" aria-hidden="true" />
+        </StepStack>
       </div>
     </div>
   );

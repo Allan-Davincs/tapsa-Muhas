@@ -11,6 +11,7 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const isAboutPage = pathname === '/about';
   const [heroBehindHeader, setHeroBehindHeader] = useState(true);
   const previousPath = useRef(pathname);
 
@@ -35,7 +36,15 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
 
   return (
     <HomeMotionProvider>
-    <div data-home-navigation={isHome} data-hero-behind-header={isHome && heroBehindHeader} className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-dark-green">
+    <div data-home-navigation={isHome} data-hero-behind-header={isHome && heroBehindHeader} className={`relative isolate min-h-screen flex flex-col ${isAboutPage ? 'bg-transparent' : 'bg-surface'} text-on-surface font-body selection:bg-primary/20 selection:text-dark-green`}>
+      {isAboutPage && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+          <video autoPlay loop muted playsInline preload="metadata" className="h-full w-full object-cover">
+            <source src="/images/portal/about-motion.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-forest-950/72" />
+        </div>
+      )}
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <HeaderDesktop onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
       <HeaderDrawerMobile
@@ -43,10 +52,10 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
         onCloseDrawer={() => setIsMobileDrawerOpen(false)}
         onOpenDrawer={() => setIsMobileDrawerOpen(true)}
       />
-      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 flex flex-col focus:outline-none">
         <div key={pathname} className="page-transition">{children}</div>
       </main>
-      <Footer showMotionSetting={isHome} />
+      {!isAboutPage && <Footer showMotionSetting={isHome} />}
     </div>
     </HomeMotionProvider>
   );

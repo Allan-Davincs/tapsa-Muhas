@@ -18,12 +18,12 @@ export function Footer({ showMotionSetting = false }: { showMotionSetting?: bool
   const { paused, reducedMotion, toggleMotion } = useHomeMotion();
 
   return (
-    <footer data-paused={paused} className="portal-footer relative isolate overflow-hidden bg-forest-950 text-white">
-      <div aria-hidden="true" className="footer-orbit-art pointer-events-none absolute -inset-[12%] -z-20 bg-cover bg-right-bottom bg-no-repeat" style={{ backgroundImage: `url("${sphereArt}")` }} />
-      <div aria-hidden="true" className="footer-orbit-scrim pointer-events-none absolute inset-0 -z-10" />
-      <div aria-hidden="true" className="footer-orbit-glow pointer-events-none absolute inset-0 -z-10" />
+    <footer data-paused={paused} className="portal-footer relative z-10 isolate overflow-hidden bg-forest-950 text-white">
+      <div aria-hidden="true" className="footer-orbit-art pointer-events-none absolute -inset-[12%] z-0 bg-cover bg-right-bottom bg-no-repeat" style={{ backgroundImage: `url("${sphereArt}")` }} />
+      <div aria-hidden="true" className="footer-orbit-scrim pointer-events-none absolute inset-0 z-[1]" />
+      <div aria-hidden="true" className="footer-orbit-glow pointer-events-none absolute inset-0 z-[1]" />
 
-      <div className="mx-auto max-w-7xl px-5 pb-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
         <div className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[1.35fr_.8fr_.8fr_1.1fr] lg:gap-8">
           <ScrollReveal className="col-span-2 min-w-0 lg:col-span-1">
             <Link href="/" className="inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-lime-accent">
