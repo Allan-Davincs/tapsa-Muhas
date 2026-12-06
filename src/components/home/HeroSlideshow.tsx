@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useState, type CSSProperties } from 'react';
 import { homeHeroPhotos as slides } from '../../data/homeHeroPhotos';
+import { useHomeMotion } from './HomeMotion';
 
 const dnaSlide = {
   kind: 'science' as const,
@@ -22,23 +23,15 @@ const slideshow = [
 
 export function HeroSlideshow() {
   const [frame, setFrame] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const { paused, reducedMotion, toggleMotion } = useHomeMotion();
   const active = frame % slideshow.length;
   const previous = frame > 0 ? (frame - 1) % slideshow.length : -1;
-  const [reducedMotion, setReducedMotion] = useState(false);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const activeSlide = slideshow[active];
 
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      setReducedMotion(query.matches);
-      if (query.matches) setFrame(0);
-    };
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
+    if (reducedMotion) setFrame(0);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (paused || reducedMotion) return;
@@ -127,7 +120,7 @@ export function HeroSlideshow() {
     {!reducedMotion && (
       <button
         type="button"
-        onClick={() => setPaused((value) => !value)}
+        onClick={toggleMotion}
         className="home-hero-motion-control absolute right-4 bottom-2 min-h-11 px-1 text-xs font-medium text-white/80 underline decoration-white/45 underline-offset-4 hover:text-white focus-visible:outline-white sm:right-7 sm:bottom-4"
       >
         {paused ? 'Play animation' : 'Stop animation'}

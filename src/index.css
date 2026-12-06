@@ -288,6 +288,27 @@
   .hero-slide { transition: none; }
 }
 
+.home-motion-backdrop {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: -1;
+  block-size: 100svh;
+  margin-block-end: -100svh;
+  background: #041f17 url("/images/portal/home-green-grid.webp") center / cover no-repeat;
+}
+
+.home-motion-scrim {
+  background: linear-gradient(90deg, rgb(1 25 15 / .76), rgb(1 25 15 / .42) 58%, rgb(1 25 15 / .64)),
+    linear-gradient(180deg, rgb(1 25 15 / .42), transparent 62%);
+}
+
+.home-motion-band:nth-of-type(even) { background-color: rgb(4 36 24 / .26); }
+.home-motion-content :where(a, button):focus-visible { outline-color: var(--color-lime-accent); }
+
+@media print {
+  .home-motion-backdrop { display: none; }
+}
+
 .footer-orbit-art {
   opacity: .82;
   filter: grayscale(1) sepia(1) hue-rotate(87deg) saturate(1.55) brightness(.7);
