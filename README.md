@@ -42,7 +42,8 @@ pnpm build
 - `/console-x` — Google sign-in protected admin console
 - `/console-x/login` — Admin Google sign-in
 - `/console-x/news` — News and events management
-- `/console-x/media` — Library and photo album management
+- `/console-x/academics` — Books, notes, past papers and other library resources
+- `/console-x/media` — Photo album management
 - `/console-x/members` — Membership applications and review outcomes
 - `/console-x/leadership` — Leadership roster and portraits
 - `*` — 404 Not Found page
@@ -71,7 +72,7 @@ Photo uploads use Supabase Storage. Google sign-in uses the separate Supabase Au
 
 1. Apply the SQL in [the portal data migration](supabase/migrations/20261206000100_portal_data.sql) from the Supabase SQL Editor or your normal migration workflow. The migration creates separate content, student inbox, and audit tables. Browser roles cannot access these tables or call their write functions directly.
 2. Set the server-only SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) and SUPABASE_URL in the deployment. Keep the existing Google sign-in and session secret settings. Admin pages use real records and show a setup message if the schema is missing.
-3. Enable Google Drive API in Google Cloud. Give a service account Viewer access to the one folder of approved resources. Set GOOGLE_DRIVE_FOLDER_ID, GOOGLE_DRIVE_CLIENT_EMAIL, and GOOGLE_DRIVE_PRIVATE_KEY on the server. In Console → Media → Add resource, select Browse Google Drive. Publishing keeps the existing Drive sharing permissions; check that recipients can open a file before publishing it. Student submissions are stored in Supabase, not sent to Google Drive.
+3. Enable Google Drive API in Google Cloud. Give a service account Viewer access to the one folder of approved resources. Set GOOGLE_DRIVE_FOLDER_ID, GOOGLE_DRIVE_CLIENT_EMAIL, and GOOGLE_DRIVE_PRIVATE_KEY on the server. In Console → Academics → Add resource, select Browse Google Drive. Publishing keeps the existing Drive sharing permissions; check that recipients can open a file before publishing it. Student submissions are stored in Supabase, not sent to Google Drive.
 4. Sign in through /console-x/login, submit a test form, confirm it appears in Student inbox, then change its review state and verify the Admin activity entry. Draft and archived content stays out of public collections.
 
 Apply [the console management migration](supabase/migrations/20261206000200_console_management.sql) after the portal data migration. It makes the supplied constitution entry, TAPSA Day album, and supplied role portraits manageable in the console. It also creates the private photo bucket and enables audited membership edits and visibility changes. Publish verified names and terms in Leadership. Archive a record to remove it from its public listing and restore it later from the Archived filter.

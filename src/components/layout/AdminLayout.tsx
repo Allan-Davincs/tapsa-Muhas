@@ -3,13 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { History, Images, Inbox, LayoutDashboard, LogOut, Newspaper, UserRound, Users } from 'lucide-react';
+import { BookOpen, History, Images, Inbox, LayoutDashboard, LogOut, Newspaper, UserRound, Users } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 
 const root = '/console-x';
 const pages = [
   { path: '', label: 'Overview', icon: LayoutDashboard },
   { path: '/news', label: 'News & events', icon: Newspaper },
+  { path: '/academics', label: 'Academics', icon: BookOpen },
   { path: '/media', label: 'Media', icon: Images },
   { path: '/members', label: 'Members', icon: Users },
   { path: '/leadership', label: 'Leadership', icon: UserRound },

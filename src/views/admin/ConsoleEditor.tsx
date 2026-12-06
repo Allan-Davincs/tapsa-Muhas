@@ -3,7 +3,8 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { photoAccept, photoPreview } from '../../lib/portal/photos';
-import { newsCategories, resourceTypes, states, years, type ContentItem, type ContentKind, type Submission } from '../../lib/portal/schema';
+import { resourceTypes, years } from '../../lib/portal/resources';
+import { newsCategories, states, type ContentItem, type ContentKind, type Submission } from '../../lib/portal/schema';
 
 export const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50';
 export const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50';
@@ -205,6 +206,7 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
   const [image, setImage] = useState(old('image'));
   const [photos, setPhotos] = useState<Photo[]>(Array.isArray(data.photos) ? data.photos : []);
   const [driveId, setDriveId] = useState(old('driveFileId'));
+  const [fileError, setFileError] = useState('');
   const [uploadBusy, setUploadBusy] = useState(false);
   const [error, setError] = useState('');
   const seededLeader = item?.kind === 'leader' && item.title === item.data.role;
@@ -214,9 +216,10 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
     event.preventDefault();
     if (uploadBusy || busy) return;
     setError('');
+    setFileError('');
     const value = readFields(new FormData(event.currentTarget));
     const title = value('title');
-    const slug = value('slug') || title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-+|-+$/g, '');
+    const slug = value('slug') || (kind === 'resource' ? item?.slug : '') || title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-+|-+$/g, '');
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       setError('Use lowercase letters, numbers and single hyphens in the URL slug.');
       return;
@@ -225,9 +228,13 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
       setError('Add at least one photo to the album.');
       return;
     }
+    if (kind === 'resource' && !driveId && !value('fileUrl')) {
+      setFileError('Paste a file link or choose a file from Google Drive.');
+      return;
+    }
     const keys: Record<ContentKind, string[]> = {
       news: ['category'], event: ['date', 'time', 'location'], leader: ['role', 'term'],
-      resource: ['category', 'yearOfStudy', 'semester', 'courseCode', 'fileType', 'fileUrl'], album: ['date', 'occasion'],
+      resource: ['category', 'yearOfStudy', 'semester', 'courseCode', 'courseName', 'academicYear', 'fileType', 'fileUrl'], album: ['date', 'occasion'],
     };
     const details = Object.fromEntries(keys[kind].map(key => [key, value(key)]));
     onSave({ id: item?.id, kind, title, slug, body: value('body'), status: value('status'),
@@ -238,7 +245,8 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
     <FormHeader title={(item ? 'Edit ' : 'Add ') + contentNames[kind]} guidance="Fields marked with an asterisk are required." onClose={onClose} />
     <Field name="title" label={kind === 'leader' ? 'Full name *' : 'Title *'} initial={seededLeader ? '' : item?.title} placeholder={examples[kind]} maxLength={160} required />
     {kind === 'leader' && <p className="col-span-full text-sm text-slate-600">Enter the officer’s full name as it should appear on the public directory.</p>}
-    <Field name="slug" label={fixedSlug ? 'Existing URL slug' : 'URL slug (optional)'} initial={item?.slug} placeholder="Generated from the title if left empty" maxLength={100} readOnly={fixedSlug} />
+    {kind !== 'resource' && <Field name="slug" label={fixedSlug ? 'Existing URL slug' : 'URL slug (optional)'} initial={item?.slug} placeholder="Generated from the title if left empty" maxLength={100} readOnly={fixedSlug} />}
+    {kind === 'resource' && <Options name="category" label="Resource type *" values={resourceTypes} initial={old('category')} empty="Choose a resource type" />}
     <label className={fieldClasses + ' col-span-full'}>
       {kind === 'news' ? 'Article text' : 'Description'}
       <textarea className="input-base" rows={kind === 'news' ? 7 : 4} name="body" maxLength={18000} defaultValue={item?.body}
@@ -272,13 +280,25 @@ export function ContentEditor({ kind, item, busy, message, onSave, onClose }: {
       <AlbumPhotos photos={photos} setPhotos={setPhotos} onBusy={setUploadBusy} uploadBusy={uploadBusy} />
     </>}
     {kind === 'resource' && <>
-      <Options name="category" label="Resource type *" values={resourceTypes} initial={old('category')} empty="Choose a resource type" />
-      <Options name="yearOfStudy" label="Year of study *" values={years} initial={old('yearOfStudy')} empty="Choose a year" />
-      <Field name="semester" label="Semester" initial={old('semester')} placeholder="Semester 1" maxLength={50} />
-      <Field name="courseCode" label="Course code" initial={old('courseCode')} placeholder="PH 201" maxLength={50} />
-      <Field name="fileType" label="File format *" initial={old('fileType') || 'PDF'} placeholder="PDF, DOCX or PPTX" required maxLength={25} />
-      <Field name="fileUrl" label="File link" initial={old('fileUrl')} placeholder="https://example.org/revision-notes.pdf" maxLength={1000} />
-      <DrivePicker driveId={driveId} setDriveId={setDriveId} />
+      <fieldset className="col-span-full grid min-w-0 gap-4 rounded-xl border border-slate-200 p-3 sm:grid-cols-2 sm:p-4">
+        <legend className="px-1 text-sm font-bold">Course details</legend>
+        <Options name="yearOfStudy" label="Year of study *" values={years} initial={old('yearOfStudy')} empty="Choose a year" />
+        <Field name="semester" label="Semester" initial={old('semester')} placeholder="Semester 1" maxLength={50} />
+        <Field name="courseName" label="Course name" initial={old('courseName')} placeholder="Pharmacology II" maxLength={120} />
+        <Field name="courseCode" label="Course code" initial={old('courseCode')} placeholder="PH 201" maxLength={50} />
+        <Field name="academicYear" label="Academic or exam year" initial={old('academicYear')} placeholder="2025/2026" maxLength={32} />
+      </fieldset>
+      <fieldset className="col-span-full grid min-w-0 gap-4 rounded-xl border border-slate-200 p-3 sm:grid-cols-2 sm:p-4">
+        <legend className="px-1 text-sm font-bold">Resource file</legend>
+        <label className={fieldClasses}>File link
+          <input name="fileUrl" className="input-base" defaultValue={old('fileUrl')} maxLength={1000}
+            placeholder="https://example.org/revision-notes.pdf" aria-invalid={Boolean(fileError)} aria-describedby={fileError ? 'resource-file-error' : undefined}
+            onChange={() => setFileError('')} />
+        </label>
+        <Field name="fileType" label="File format *" initial={old('fileType') || 'PDF'} placeholder="PDF, DOCX or PPTX" required maxLength={25} />
+        <DrivePicker driveId={driveId} setDriveId={value => { setDriveId(value); setFileError(''); }} />
+        {fileError && <p id="resource-file-error" role="alert" className="col-span-full text-sm text-red-800">{fileError}</p>}
+      </fieldset>
     </>}
     <Options name="status" label="Visibility" values={states} initial={item?.status || 'draft'} />
     {error && <p role="alert" className="col-span-full text-sm text-red-800">{error}</p>}

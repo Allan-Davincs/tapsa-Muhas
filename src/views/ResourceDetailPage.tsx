@@ -45,11 +45,12 @@ export const ResourceDetailPage: React.FC<{ id:string; resources:ResourceItem[] 
         <section aria-labelledby="details-heading" className="rounded-xl border border-outline bg-white p-5">
           <h2 id="details-heading" className="font-display text-lg font-bold text-forest-950">Resource details</h2>
           <dl className="mt-4 divide-y divide-outline/70">
-            <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Course</dt><dd className="text-right font-semibold text-forest-950">{resource.courseCode || 'Not specified'}</dd></div>
+            <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Course</dt><dd className="text-right font-semibold text-forest-950">{[resource.courseCode, resource.courseName].filter(Boolean).join(' · ') || 'Not specified'}</dd></div>
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Year</dt><dd className="text-right font-semibold text-forest-950">{resource.yearOfStudy}</dd></div>
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Semester</dt><dd className="text-right font-semibold text-forest-950">{resource.semester || 'Not specified'}</dd></div>
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">File type</dt><dd className="flex items-center gap-1.5 text-right font-semibold text-forest-950"><FileText className="h-4 w-4 text-emerald-800" aria-hidden="true" />{resource.fileType}</dd></div>
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">File size</dt><dd className="flex items-center gap-1.5 text-right font-semibold text-forest-950"><HardDrive className="h-4 w-4 text-emerald-800" aria-hidden="true" />{resource.fileSize}</dd></div>
+            {resource.academicYear && <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Academic year</dt><dd className="text-right font-semibold text-forest-950">{resource.academicYear}</dd></div>}
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Date</dt><dd className="flex items-center gap-1.5 text-right font-semibold text-forest-950"><Calendar className="h-4 w-4 text-emerald-800" aria-hidden="true" />{resource.uploadedAt}</dd></div>
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Access</dt><dd className="flex items-center gap-1.5 text-right font-semibold text-forest-950">{resource.access === 'Members only' && <LockKeyhole className="h-4 w-4" aria-hidden="true" />}{resource.access || 'Not specified'}</dd></div>
           </dl>

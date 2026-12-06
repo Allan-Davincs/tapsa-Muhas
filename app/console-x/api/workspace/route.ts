@@ -6,6 +6,8 @@ import { driveFiles, driveLink, isDriveConfigured } from '../../../../src/lib/po
 import { kinds, operation, states, submissionKinds, submissionStates, workspacePageSize } from '../../../../src/lib/portal/schema';
 import { portalDb } from '../../../../src/lib/portal/server';
 
+import { resourceTypes, years } from '../../../../src/lib/portal/resources';
+
 const respond = (data: object, status = 200) => noStoreConsole(NextResponse.json(data, { status }));
 const legacySlugs = { resource: 'tapsa-constitution', album: 'tapsa-day' };
 const inboxFields = ['reference', 'payload->>fullName', 'payload->>name', 'payload->>email', 'payload->>regNumber', 'payload->>subject', 'payload->>title'];
@@ -49,7 +51,15 @@ export async function GET(request: NextRequest) {
       const kind = z.enum(kinds).parse(query.get('kind'));
       let records = db.from('portal_content').select('id,kind,slug,title,body,data,status,updated_at', { count: 'exact' }).eq('kind', kind);
       if (status) records = records.eq('status', z.enum(states).parse(status));
-      if (search) records = records.or(['title', 'slug'].map(field => field + '.ilike.' + pattern).join(','));
+      const searchFields = ['title', 'slug'];
+      if (kind === 'resource') {
+        const category = query.get('category');
+        const year = query.get('year');
+        if (category) records = records.eq('data->>category', z.enum(resourceTypes).parse(category));
+        if (year) records = records.eq('data->>yearOfStudy', z.enum(years).parse(year));
+        searchFields.push('data->>courseCode', 'data->>courseName', 'data->>academicYear');
+      }
+      if (search) records = records.or(searchFields.map(field => field + '.ilike.' + pattern).join(','));
       const { data, count, error } = await records.order('updated_at', { ascending: false }).order('id').range(start, end);
       if (error) throw Error('Portal data unavailable');
       return respond({ rows: data, total: count });

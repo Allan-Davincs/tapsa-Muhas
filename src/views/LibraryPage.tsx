@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Archive, BookOpen, Download, FileText, Filter, Grid2X2, List, LockKeyhole, Search, X } from 'lucide-react';
 import type { ResourceItem } from '../types';
+import { resourceTypes, years } from '../lib/portal/resources';
 import { getResources } from '../lib/api';
 import { BookmarkButton } from '../components/library/BookmarkButton';
 import { ResourceRequestForm } from '../components/library/ResourceRequestForm';
@@ -13,6 +14,7 @@ type ViewOption = 'grid' | 'list';
 const all = 'all';
 const unspecified = '__unspecified';
 const viewStorageKey = 'tapsa-library-view';
+const mainTypes = resourceTypes.slice(0, 3);
 
 function LoadingSkeleton({ view }: { view: ViewOption }) {
   return <div aria-label="Loading library resources" aria-busy="true" className={view === 'grid' ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-3'}>
@@ -46,9 +48,10 @@ function ResourceCard({ resource, view, query }: { resource: ResourceItem; view:
       <h2 className="mt-3 font-display text-lg font-bold leading-snug text-forest-950"><Link href={`/publication/library/${resource.id}`} className="rounded hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><HighlightedText text={resource.title} query={query} /></Link></h2>
       <p className="mt-2 text-sm leading-6 text-body-grey"><HighlightedText text={resource.description} query={query} /></p>
       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-body-grey">
-        <div><dt className="inline font-semibold">Course: </dt><dd className="inline">{resource.courseCode || 'Not provided'}</dd></div>
+        {(resource.courseCode || resource.courseName) && <div><dt className="inline font-semibold">Course: </dt><dd className="inline">{[resource.courseCode, resource.courseName].filter(Boolean).join(' · ')}</dd></div>}
         <div><dt className="inline font-semibold">Year: </dt><dd className="inline">{resource.yearOfStudy}</dd></div>
-        <div><dt className="inline font-semibold">Semester: </dt><dd className="inline">{resource.semester || 'Not provided'}</dd></div>
+        {resource.semester && <div><dt className="inline font-semibold">Semester: </dt><dd className="inline">{resource.semester}</dd></div>}
+        {resource.academicYear && <div><dt className="inline font-semibold">Academic year: </dt><dd className="inline">{resource.academicYear}</dd></div>}
         <div><dt className="inline font-semibold">File: </dt><dd className="inline">{resource.fileType}{resource.fileSize && " · " + resource.fileSize}</dd></div>
         <div><dt className="inline font-semibold">Date: </dt><dd className="inline">{resource.uploadedAt}</dd></div>
       </dl>
@@ -140,11 +143,12 @@ export const LibraryPage: React.FC = () => {
   const filteredResources = useMemo(() => {
     const needle = search.toLocaleLowerCase();
     const filtered = resources.filter((resource) => {
-      const matchesSearch = !needle || [resource.title, resource.description, resource.category, resource.courseCode, resource.yearOfStudy].some((value) => value?.toLocaleLowerCase().includes(needle));
+      const matchesSearch = !needle || [resource.title, resource.description, resource.category, resource.courseCode, resource.courseName, resource.academicYear, resource.yearOfStudy].some((value) => value?.toLocaleLowerCase().includes(needle));
       const matchesType = type === all || resource.category === type;
       const matchesYear = year === all || resource.yearOfStudy === year;
       const matchesSemester = semester === all || (semester === unspecified ? !resource.semester : resource.semester === semester);
-      const matchesCourse = course === all || (course === unspecified ? !resource.courseCode : resource.courseCode === course);
+      const courseKey = resource.courseCode || resource.courseName;
+      const matchesCourse = course === all || (course === unspecified ? !courseKey : courseKey === course);
       const matchesAccess = access === all || (access === unspecified ? !resource.access : resource.access?.toLocaleLowerCase().replaceAll(' ', '-') === access);
       return matchesSearch && matchesType && matchesYear && matchesSemester && matchesCourse && matchesAccess;
     });
@@ -156,8 +160,8 @@ export const LibraryPage: React.FC = () => {
   }, [resources, search, type, year, semester, course, access, sort]);
 
   const filterOptions = (key: 'semester' | 'course') => {
-    const vals = resources.map((resource) => key === 'semester' ? resource.semester : resource.courseCode).filter((value): value is string => Boolean(value));
-    return Array.from(new Set(vals));
+    const vals = resources.map((resource) => key === 'semester' ? resource.semester : resource.courseCode || resource.courseName).filter((value): value is string => Boolean(value));
+    return Array.from(new Set(vals)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   };
   const semOptions = filterOptions('semester');
   const courseOptions = filterOptions('course');
@@ -191,17 +195,24 @@ export const LibraryPage: React.FC = () => {
             <span className="mb-1 block text-sm font-semibold">Search materials</span>
             <span className="relative block">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-body-grey" aria-hidden="true" />
-              <input type="search" value={searchInput} onChange={event=>setSearchInput(event.target.value)} placeholder="Title, course or keyword" className="input-base pl-10" />
+              <input type="search" value={searchInput} onChange={event=>setSearchInput(event.target.value)} placeholder="E.g. Pharmacology, PH 201 or 2025/2026" className="input-base" style={{ paddingInlineStart: '2.5rem' }} />
             </span>
           </label>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Browse popular resource types">
+            {[all, ...mainTypes].map(value => <button key={value} type="button" aria-pressed={type === value}
+              onClick={() => setType(value)}
+              className={'min-h-11 rounded-full border border-outline px-3.5 text-sm font-semibold ' + (type === value ? 'bg-forest-950 text-white' : 'bg-white text-forest-950 hover:bg-mint')}>
+              {value === all ? 'All materials' : value}
+            </button>)}
+          </div>
           <details className="rounded-xl border border-outline bg-white px-3 sm:px-4">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-forest-950 [&::-webkit-details-marker]:hidden">
               <Filter className="size-4" aria-hidden="true" /> Filters and sorting
               {chips.some(chip=>chip.key!=='q')&&<span className="rounded-full bg-mint px-2 py-1 text-xs">{chips.filter(chip=>chip.key!=='q').length} active</span>}
             </summary>
             <div className="grid gap-3 border-t border-outline py-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label><span className="mb-1 block text-sm font-semibold">Resource type</span><select aria-label="Filter by type" value={type} onChange={(event) => setType(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All types</option>{['Lecture Notes', 'Textbooks', 'Past Papers', 'Constitution & Guides'].map((value) => <option key={value}>{value}</option>)}</select></label>
-          <label><span className="mb-1 block text-sm font-semibold">Year of study</span><select aria-label="Filter by year" value={year} onChange={(event) => setYear(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All years</option>{['Year 1', 'Year 2', 'Year 3', 'Year 4', 'All Years'].map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label><span className="mb-1 block text-sm font-semibold">Resource type</span><select aria-label="Filter by type" value={type} onChange={(event) => setType(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All types</option>{resourceTypes.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label><span className="mb-1 block text-sm font-semibold">Year of study</span><select aria-label="Filter by year" value={year} onChange={(event) => setYear(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>Any year</option>{years.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label><span className="mb-1 block text-sm font-semibold">Semester</span><select aria-label="Filter by semester" value={semester} onChange={(event) => setSemester(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All semesters</option>{semOptions.length ? semOptions.map((value) => <option key={value}>{value}</option>) : <option value={unspecified}>Not specified</option>}</select></label>
           <label><span className="mb-1 block text-sm font-semibold">Course</span><select aria-label="Filter by course" value={course} onChange={(event) => setCourse(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All courses</option>{courseOptions.length ? courseOptions.map((value) => <option key={value}>{value}</option>) : <option value={unspecified}>Not specified</option>}</select></label>
           <label><span className="mb-1 block text-sm font-semibold">Access</span><select aria-label="Filter by access" value={access} onChange={(event) => setAccess(event.target.value)} className="min-h-11 w-full rounded-lg border border-outline bg-white px-3 text-sm text-forest-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option value={all}>All access levels</option><option value="public">Public</option><option value="members-only">Members only</option><option value={unspecified}>Not specified</option></select></label>

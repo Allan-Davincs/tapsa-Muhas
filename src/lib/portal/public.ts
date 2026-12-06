@@ -39,7 +39,7 @@ export async function publicResources() {
     return [{
       id:item.slug === 'tapsa-constitution' ? constitution.id : item.id,title:item.title,description:item.body,uploadedAt:item.updated_at,downloadsCount:0,fileSize:'',access:'Public',
       category:item.data.category,yearOfStudy:item.data.yearOfStudy,courseCode:item.data.courseCode,semester:item.data.semester,
-      fileType:item.data.fileType,fileUrl:item.data.fileUrl,
+      courseName:item.data.courseName,academicYear:item.data.academicYear,fileType:item.data.fileType,fileUrl:item.data.fileUrl,
     }];
   });
   if (records.some(record => record.id === constitution.id) || await managed('resource', 'tapsa-constitution')) return records;

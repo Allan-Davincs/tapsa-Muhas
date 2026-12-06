@@ -1,3 +1,4 @@
+import { resourceTypes, years } from './resources';
 import { photoPathPattern } from './photos';
 import { z } from 'zod';
 
@@ -5,8 +6,6 @@ export const kinds = ['news','event','resource','album','leader'] as const;
 export const states = ['draft','published','archived'] as const;
 export const submissionKinds = ['membership','contact','feedback','newsletter','resource-request','mentorship','outreach'] as const;
 export const submissionStates = ['new','reviewed','approved','rejected','archived'] as const;
-export const resourceTypes = ['Lecture Notes','Textbooks','Past Papers','Constitution & Guides'] as const;
-export const years = ['Year 1','Year 2','Year 3','Year 4','All Years'] as const;
 export const newsCategories = ['Announcements','Opportunities','Events','General'] as const;
 
 export type ContentKind = typeof kinds[number];
@@ -41,7 +40,7 @@ export const content=z.discriminatedUnion('kind',[
  base.extend({kind:z.literal('event'),data:z.object({date:z.string().date(),time:optional(40),location:optional(180)})}),
  base.extend({kind:z.literal('leader'),data:z.object({role:txt(2,100),term:optional(80),image:mediaUrl})}),
  base.extend({kind:z.literal('album'),data:z.object({date:optional(50),occasion:optional(80),photos:z.array(z.object({url:mediaUrl,caption:txt(1,250)})).min(1).max(30)})}),
- base.extend({kind:z.literal('resource'),data:z.object({category:z.enum(resourceTypes),yearOfStudy:z.enum(years),semester:optional(50),courseCode:optional(50),fileType:txt(1,25),fileUrl:optionalMedia,driveFileId:z.union([z.literal(''),z.string().regex(/^[a-zA-Z0-9_-]{10,160}$/)]).default('')}).refine(x=>Boolean(x.fileUrl || x.driveFileId),'Attach a file.')}),
+ base.extend({kind:z.literal('resource'),data:z.object({category:z.enum(resourceTypes),yearOfStudy:z.enum(years),semester:optional(50),courseCode:optional(50),courseName:optional(120),academicYear:optional(32),fileType:txt(1,25),fileUrl:optionalMedia,driveFileId:z.union([z.literal(''),z.string().regex(/^[a-zA-Z0-9_-]{10,160}$/)]).default('')}).refine(x=>Boolean(x.fileUrl || x.driveFileId),'Attach a file.')}),
 ]);
 export const operation=z.discriminatedUnion('action',[
  z.object({action:z.literal('content.save'),item:content}),

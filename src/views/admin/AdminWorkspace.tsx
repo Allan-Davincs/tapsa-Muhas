@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { Archive, FileImage, History, Images, Inbox, Newspaper, Plus, Search, UserRound, Users } from 'lucide-react';
+import { Archive, BookOpen, FileImage, History, Images, Inbox, Newspaper, Plus, Search, UserRound, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { resourceTypes, years } from '../../lib/portal/resources';
 import { states, submissionKinds, submissionStates, workspacePageSize } from '../../lib/portal/schema';
 import type { AuditEntry, ContentItem, ContentKind, Submission, SubmissionKind } from '../../lib/portal/schema';
 import { ContentEditor, MemberEditor, contentNames, control, human, panel, primary } from './ConsoleEditor';
 
-type Screen = 'overview' | 'news' | 'media' | 'members' | 'leadership' | 'inbox' | 'audit';
+type Screen = 'overview' | 'news' | 'academics' | 'media' | 'members' | 'leadership' | 'inbox' | 'audit';
 type Row = ContentItem | Submission | AuditEntry;
 type WorkspaceResult = { rows?: Row[]; total?: number; counts?: number[] };
 type Editor = { type: 'content'; item?: ContentItem } | { type: 'member'; item?: Submission };
@@ -17,7 +18,8 @@ const root = '/console-x';
 const headings: Record<Screen, [string, string]> = {
   overview: ['Overview', 'Manage the chapter website and student applications.'],
   news: ['News & events', 'Create announcements, schedule events and manage what students see.'],
-  media: ['Media', 'Manage library files, Google Drive links and photo albums.'],
+  academics: ['Academics', 'Organize the study materials students can find in the library.'],
+  media: ['Media', 'Manage chapter photo albums and gallery images.'],
   members: ['Members', 'Add applications, correct member information and record review outcomes.'],
   leadership: ['Leadership', 'Manage officers, committee terms and portraits on the website.'],
   inbox: ['Student inbox', 'Review requests and messages submitted through the website.'],
@@ -31,7 +33,8 @@ const overviewCards = [
 ];
 const overviewActions = [
   { text: 'Manage news & events', href: root + '/news', icon: Newspaper },
-  { text: 'Manage library & gallery', href: root + '/media', icon: Images },
+  { text: 'Manage academic resources', href: root + '/academics', icon: BookOpen },
+  { text: 'Manage photo albums', href: root + '/media', icon: Images },
   { text: 'Update leadership', href: root + '/leadership', icon: UserRound },
   { text: 'Review student inbox', href: root + '/inbox', icon: Inbox },
 ];
@@ -70,9 +73,9 @@ function Feedback({ notice, inForm = false }: { notice: Notice; inForm?: boolean
     (inForm ? ' col-span-full' : '')}>{notice.text}</p>;
 }
 
-export function AdminWorkspace({ screen }: { screen: Screen }) {
-  const [kind, setKind] = useState<ContentKind>(screen === 'media' ? 'resource' : screen === 'leadership' ? 'leader' : 'news');
-  const [submission, setSubmission] = useState<SubmissionKind | ''>(screen === 'members' ? 'membership' : '');
+export function AdminWorkspace({ screen, initialSubmission }: { screen: Screen; initialSubmission?: SubmissionKind }) {
+  const [kind, setKind] = useState<ContentKind>(screen === 'academics' ? 'resource' : screen === 'media' ? 'album' : screen === 'leadership' ? 'leader' : 'news');
+  const [submission, setSubmission] = useState<SubmissionKind | ''>(screen === 'members' ? 'membership' : initialSubmission ?? '');
   const [page, setPage] = useState(0);
   const [data, setData] = useState<WorkspaceResult>({});
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -84,11 +87,14 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('');
   const [status, setStatus] = useState('');
+  const [category, setCategory] = useState('');
+  const [year, setYear] = useState('');
   const editorRegion = useRef<HTMLDivElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const inFlight = useRef(false);
 
-  const contentScreen = screen === 'news' || screen === 'media' || screen === 'leadership';
+  const academics = screen === 'academics';
+  const contentScreen = academics || screen === 'news' || screen === 'media' || screen === 'leadership';
   const inbox = screen === 'members' || screen === 'inbox';
   const tab = contentScreen ? 'content' : inbox ? 'inbox' : screen;
 
@@ -101,7 +107,7 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
     const abort = new AbortController();
     setLoading(true);
     setLoadError('');
-    const params = { tab, page: String(page), search: filter, status, ...(tab === 'content' ? { kind } : tab === 'inbox' && submission ? { kind: submission } : {}) };
+    const params = { tab, page: String(page), search: filter, status, category, year, ...(tab === 'content' ? { kind } : tab === 'inbox' && submission ? { kind: submission } : {}) };
     workspace({ params, signal: abort.signal })
       .then(result => {
         if (abort.signal.aborted) return;
@@ -112,7 +118,7 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
       .catch((error: Error) => { if (!abort.signal.aborted) { setData({}); setLoadError(error.message); } })
       .finally(() => { if (!abort.signal.aborted) setLoading(false); });
     return () => abort.abort();
-  }, [tab, kind, submission, page, revision, filter, status]);
+  }, [tab, kind, submission, page, revision, filter, status, category, year]);
 
   useEffect(() => {
     if (editor) {
@@ -165,8 +171,9 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
   const rows = data.rows ?? [];
   const total = data.total ?? 0;
   const formFeedback = notice && <Feedback notice={notice} inForm />;
-  const tabs: ContentKind[] = screen === 'news' ? ['news', 'event'] : ['resource', 'album'];
-  const captions: Partial<Record<ContentKind, string>> = { news: 'Articles', event: 'Events', resource: 'Library resources', album: 'Photo albums' };
+  const hasFilters = Boolean(filter || status || category || year || (screen === 'inbox' && submission));
+  const tabs: ContentKind[] = ['news', 'event'];
+  const captions: Partial<Record<ContentKind, string>> = { news: 'Articles', event: 'Events' };
 
   return <div className="space-y-5 sm:space-y-6">
     <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -176,9 +183,15 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
       </div>
       {(contentScreen || screen === 'members') && <button type="button" className={primary + ' w-full shrink-0 sm:w-auto'} disabled={busy || Boolean(editor)}
         onClick={event => openEditor({ type: contentScreen ? 'content' : 'member' }, event.currentTarget)}>
-        <Plus size={18} aria-hidden="true" />{contentScreen ? 'Add ' + contentNames[kind] : 'Add application'}
+        <Plus size={18} aria-hidden="true" />{academics ? 'Add resource' : contentScreen ? 'Add ' + contentNames[kind] : 'Add application'}
       </button>}
     </header>
+
+    {academics && <div className="flex flex-wrap gap-2">
+      <Link className={control} href="/publication/library"><BookOpen size={17} aria-hidden="true" /> View student library</Link>
+      <Link className={control} href={root + '/inbox?kind=resource-request'} prefetch={false}><Inbox size={17} aria-hidden="true" /> Student requests</Link>
+    </div>}
+    {screen === 'media' && <Link className={control} href={root + '/academics'} prefetch={false}><BookOpen size={17} aria-hidden="true" /> Manage academic resources</Link>}
 
     {notice && !editor && <Feedback notice={notice} />}
     {loadError && <div className={panel + ' flex flex-wrap items-center justify-between gap-2'}>
@@ -186,7 +199,7 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
       <button type="button" className={control} onClick={() => setRevision(value => value + 1)}>Retry</button>
     </div>}
 
-    {contentScreen && screen !== 'leadership' && <div aria-label="Content type" className="grid grid-cols-2 gap-2 sm:flex">
+    {screen === 'news' && <div aria-label="Content type" className="grid grid-cols-2 gap-2 sm:flex">
       {tabs.map(value => <button key={value} type="button" disabled={busy || Boolean(editor)} aria-pressed={kind === value}
         className={kind === value ? primary : control} onClick={() => { setKind(value); setStatus(''); setSearch(''); setPage(0); setNotice(null); }}>{captions[value]}</button>)}
     </div>}
@@ -213,12 +226,12 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
         </div>
       </section>
     </> : <>
-      <div className={panel + ' grid items-end gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]'}>
+      <div className={panel + ' grid items-end gap-3 sm:grid-cols-2 ' + (academics ? 'xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]' : 'md:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]')}>
         <label className="grid gap-1.5 text-sm font-semibold">Search records
           <span className="relative min-w-0">
             <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input className="input-base pl-9" style={{ paddingInlineStart: '2.25rem' }} type="search" maxLength={120} value={search}
-              placeholder={inbox ? 'Name, email or reference' : screen === 'audit' ? 'Action or target type' : 'Title or URL slug'}
+              placeholder={inbox ? 'Name, email or reference' : screen === 'audit' ? 'Action or target type' : academics ? 'Title, course name, code or exam year' : 'Title or URL slug'}
               onChange={event => setSearch(event.target.value)} />
           </span>
         </label>
@@ -227,6 +240,18 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
             <option value="">All types</option>{submissionKinds.map(value => <option key={value} value={value}>{human(value)}</option>)}
           </select>
         </label>}
+        {academics && <>
+          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Resource type
+            <select className="input-base" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
+              <option value="">All types</option>{resourceTypes.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Year of study
+            <select className="input-base" value={year} onChange={event => { setYear(event.target.value); setPage(0); }}>
+              <option value="">Any year</option>{years.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+        </>}
         {(contentScreen || inbox) && <label className="grid gap-1.5 text-sm font-semibold">{contentScreen ? 'Visibility' : 'Review status'}
           <select className="input-base capitalize" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
             <option value="">All statuses</option>{(contentScreen ? states : submissionStates).map(value => <option key={value} value={value}>{value}</option>)}
@@ -234,13 +259,19 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
         </label>}
       </div>
 
-      <section aria-label="Records" aria-busy={loading} className="space-y-3">
+            <section aria-label="Records" aria-busy={loading} className="space-y-3">
         {loading && <p role="status" className={panel + ' text-sm text-slate-600'}>Loading records…</p>}
         {!loading && !loadError && <>
-          <p className="px-1 text-sm font-semibold text-slate-600">{total.toLocaleString()} {total === 1 ? 'record' : 'records'}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p role="status" className="text-sm font-semibold text-slate-600">{total.toLocaleString()} {academics ? total === 1 ? 'resource' : 'resources' : total === 1 ? 'record' : 'records'}</p>
+            {hasFilters && <button type="button" className="min-h-11 rounded-lg px-2 text-sm font-bold text-emerald-800 hover:underline" onClick={() => {
+              setSearch(''); setFilter(''); setStatus(''); setCategory(''); setYear(''); setPage(0);
+              if (screen === 'inbox') setSubmission('');
+            }}>Clear all filters</button>}
+          </div>
           {rows.length === 0 && <div className={panel + ' py-8 text-center'}>
-            <h2 className="font-display font-extrabold text-forest-950">{filter || status ? 'No matching records' : 'No records yet'}</h2>
-            <p className="mt-1 text-sm text-slate-600">{filter || status ? 'Try a different search or filter.' : contentScreen ? 'Use the Add button to create your first record.' : 'New entries will appear here.'}</p>
+            <h2 className="font-display font-extrabold text-forest-950">{hasFilters ? 'No matching records' : 'No records yet'}</h2>
+            <p className="mt-1 text-sm text-slate-600">{hasFilters ? 'Try a different search or filter.' : academics ? 'Add a book, set of notes or past paper to get started.' : contentScreen ? 'Use the Add button to create your first record.' : 'New entries will appear here.'}</p>
           </div>}
           {rows.map(row => {
             if ('title' in row) {
@@ -250,10 +281,15 @@ export function AdminWorkspace({ screen }: { screen: Screen }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-lg font-bold break-words text-forest-950">{row.title}</h2><Status value={row.status} /></div>
                   <p className="mt-1 text-sm text-slate-600">Updated {timestamp(row.updated_at)}</p>
+                  {row.kind === 'resource' && <div className="mt-2 space-y-1">
+                    <p className="break-words text-sm font-semibold text-emerald-800">{[row.data.category, row.data.yearOfStudy, row.data.semester, row.data.academicYear, row.data.fileType].filter(Boolean).join(' · ')}</p>
+                    {(row.data.courseCode || row.data.courseName) && <p className="break-words text-sm text-slate-700">{[row.data.courseCode, row.data.courseName].filter(Boolean).join(' · ')}</p>}
+                  </div>}
                   {row.kind === 'leader' && <p className="mt-1 text-sm text-slate-700">{row.data.role}{row.data.term ? ' · ' + row.data.term : ''}</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button type="button" className={control} disabled={busy || Boolean(editor)} onClick={event => openEditor({ type: 'content', item: row }, event.currentTarget)}>Edit</button>
+                  {row.kind === 'resource' && row.status === 'published' && <Link className={control} href={'/publication/library/' + (row.slug === 'tapsa-constitution' ? '4' : row.id)}>View in library</Link>}
                   <button type="button" className={next === 'published' ? primary : control} disabled={busy || Boolean(editor)} onClick={() => contentStatus(row, next)}>{action}</button>
                   {row.status !== 'archived' && <button type="button" className={control + ' text-red-800'} disabled={busy || Boolean(editor)} onClick={() => contentStatus(row, 'archived')}><Archive size={15} aria-hidden="true" /> Archive</button>}
                 </div>

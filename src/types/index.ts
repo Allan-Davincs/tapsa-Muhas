@@ -1,3 +1,4 @@
+import type { ResourceType, years } from '../lib/portal/resources';
 export interface NewsArticle {
   id: string;
   slug: string;
@@ -25,14 +26,16 @@ export interface EventItem {
 export interface ResourceItem {
   id: string;
   title: string;
-  category: 'Lecture Notes' | 'Textbooks' | 'Past Papers' | 'Constitution & Guides';
-  yearOfStudy: 'Year 1' | 'Year 2' | 'Year 3' | 'Year 4' | 'All Years';
+  category: ResourceType;
+  yearOfStudy: typeof years[number];
   fileSize: string;
   fileType: string;
   downloadsCount: number;
   description: string;
   uploadedAt: string;
   courseCode?: string;
+  courseName?: string;
+  academicYear?: string;
   semester?: string;
   access?: 'Public' | 'Members only';
   fileUrl?: string;
