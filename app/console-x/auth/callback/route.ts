@@ -5,6 +5,8 @@ import {
 } from '../../../../src/lib/adminAuth';
 import { clearConsoleCookies, consoleOrigin, consoleRequestClient, noStoreConsole } from '../../../../src/lib/adminAuthResponse';
 
+import { auditAuth } from '../../../../src/lib/portal/server';
+
 async function verifyGoogleAccount(token: string) {
   const result = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
     headers: { Authorization: `Bearer ${token}` },
@@ -38,6 +40,7 @@ export async function GET(request: NextRequest) {
       const { access_token, refresh_token } = data.session;
       const { error: sessionError } = await client.auth.setSession({ access_token, refresh_token });
       if (!sessionError) {
+        await auditAuth(identity.userId, 'auth.sign_in');
         response.cookies.set(consoleGrantCookie, await createConsoleGrant(identity), {
           ...consoleCookieOptions,
           maxAge: consoleSessionAge,

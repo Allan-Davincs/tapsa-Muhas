@@ -1,3 +1,5 @@
-import { AdminLeadershipFeedbackPage } from "../../../../src/views/admin/AdminLeadershipFeedbackPage";
+import { AdminWorkspace } from '../../../../src/views/admin/AdminWorkspace';
 
-export default AdminLeadershipFeedbackPage;
+export default function Page() {
+  return <AdminWorkspace screen="leadership" />;
+}

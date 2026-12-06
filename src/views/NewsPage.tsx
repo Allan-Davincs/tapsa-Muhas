@@ -1,32 +1,54 @@
-"use client";
+'use client';
 
-import React, { useState } from 'react';
-import { CalendarDays, Newspaper } from 'lucide-react';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import type { PublicEvent, PublicNews } from '../lib/portal/public';
+import { sendPortalForm } from '../lib/portal/forms';
 
-type EventView = 'Upcoming' | 'Past';
+export function NewsPage({news,events}:{news:PublicNews[];events:PublicEvent[]}) {
+  const [upcoming,setUpcoming]=useState(true);
+  const [sending,setSending]=useState(false);
+  const [notice,setNotice]=useState('');
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Dar_es_Salaam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const visibleEvents=events.filter(item=>upcoming?item.date>=today:item.date<today);
 
-export const NewsPage: React.FC = () => {
-  const [eventView, setEventView] = useState<EventView>('Upcoming');
-  const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState('');
-
-  const prepareSubscription = (event: React.FormEvent) => {
+  async function subscribe(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    const subject = 'TAPSA MUHAS updates';
-    const body = `Please contact me about receiving official TAPSA MUHAS updates.\nEmail: ${email}`;
-    window.location.href = `mailto:tapsamuhas2019@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setNotice('An email draft is ready for you to review and send.');
-  };
+    const form=event.currentTarget;
+    setSending(true);
+    try { await sendPortalForm('newsletter',Object.fromEntries(new FormData(form))); form.reset(); setNotice('Your request for updates was received.'); }
+    catch(error){setNotice((error as Error).message);}
+    finally{setSending(false);}
+  }
 
-  return <div className="flex min-h-screen flex-col bg-surface">
-    <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">News &amp; Events</h1></div>
-
-    <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
-      <section aria-labelledby="news-heading" className="rounded-2xl border border-outline bg-white p-8 text-center sm:p-12"><Newspaper className="mx-auto h-10 w-10 text-emerald-800" aria-hidden="true" /><h2 id="news-heading" className="mt-4 font-display text-2xl font-bold text-forest-950">No news posted yet</h2><p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-body-grey">There are no current announcements or opportunities. Please check back for official updates.</p></section>
-
-      <section aria-labelledby="events-heading" className="mt-8 rounded-2xl border border-outline bg-mint/35 p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Chapter calendar</p><h2 id="events-heading" className="mt-1 font-display text-2xl font-bold text-forest-950">Events</h2><p className="mt-2 text-sm text-body-grey">Only confirmed event dates are listed.</p></div><div role="group" aria-label="Choose event period" className="flex rounded-lg border border-outline bg-white p-1">{(['Upcoming', 'Past'] as const).map((view) => <button key={view} type="button" aria-pressed={eventView === view} onClick={() => setEventView(view)} className={`min-h-11 rounded-md px-4 text-sm font-bold ${eventView === view ? 'bg-forest-950 text-white' : 'text-body-grey'}`}>{view}</button>)}</div></div><div className="mt-5 rounded-xl border border-outline bg-white p-5"><CalendarDays className="h-6 w-6 text-emerald-800" aria-hidden="true" /><p className="mt-2 text-sm text-body-grey">No {eventView.toLowerCase()} events are currently listed.</p></div></section>
-
-      <section className="mt-8 rounded-2xl bg-forest-950 p-6 text-white sm:p-8"><h2 className="font-display text-xl font-bold">Receive chapter updates</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">This prepares an email for you to review; it does not subscribe you automatically.</p><form onSubmit={prepareSubscription} className="mt-4 flex max-w-xl flex-col gap-3 sm:flex-row"><label className="sr-only" htmlFor="newsletter-email">Email address</label><input id="newsletter-email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="min-h-11 flex-1 rounded-lg border border-white/30 bg-white px-4 text-sm text-forest-950 focus:outline-none focus:ring-2 focus:ring-lime-accent" /><button className="min-h-11 rounded-lg bg-lime-accent px-5 text-sm font-bold text-forest-950">Prepare email</button></form>{notice && <p role="status" className="mt-3 text-sm text-lime-accent">{notice}</p>}</section>
+  return <div className="mx-auto w-full max-w-7xl space-y-8 px-5 py-10 sm:px-8">
+    <h1 className="font-display text-3xl font-extrabold text-forest-950">News &amp; Events</h1>
+    <section aria-labelledby="news-heading">
+      <h2 id="news-heading" className="mb-4 font-display text-2xl font-bold">Chapter news</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {news.length ? news.map(article=><article key={article.slug} className="rounded-xl border border-outline p-5">
+          <p className="text-sm font-semibold text-emerald-800">{article.category}</p>
+          <h3 className="mt-2 font-display text-xl font-bold"><Link href={'/news/'+article.slug} className="hover:underline">{article.title}</Link></h3>
+          {article.body&&<p className="mt-2 line-clamp-3 text-sm leading-6 text-body-grey">{article.body}</p>}
+        </article>) : <p className="text-body-grey">No news has been published.</p>}
+      </div>
+    </section>
+    <section aria-labelledby="events-heading" className="rounded-xl border border-outline bg-mint/35 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="events-heading" className="font-display text-2xl font-bold">Events</h2>
+        <div className="flex gap-2" role="group" aria-label="Event period">{[true,false].map(value=><button type="button" key={String(value)} aria-pressed={upcoming===value} onClick={()=>setUpcoming(value)} className={upcoming===value?'min-h-11 rounded-lg bg-forest-950 px-4 font-semibold text-white':'min-h-11 rounded-lg border border-outline px-4 font-semibold'}>{value?'Upcoming':'Past'}</button>)}</div>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{visibleEvents.length?visibleEvents.map(item=><article key={item.id} className="rounded-lg border border-outline bg-white p-4">
+        <h3 className="font-bold">{item.title}</h3><p className="mt-1 text-sm text-body-grey"><time dateTime={item.date}>{item.date}</time>{item.time?' · '+item.time:''}{item.location?' · '+item.location:''}</p>
+        {item.body&&<p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-body-grey">{item.body}</p>}
+      </article>):<p aria-live="polite" className="text-sm text-body-grey">No {upcoming?'upcoming':'past'} events are listed.</p>}</div>
+    </section>
+    <section className="rounded-xl bg-forest-950 p-5 text-white sm:p-7">
+      <h2 className="font-display text-xl font-bold">Receive chapter updates</h2>
+      <form onSubmit={subscribe} className="mt-3 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="grid min-w-0 flex-1 gap-1 text-sm font-semibold">Email address<input className="input-base" name="email" type="email" autoComplete="email" required /></label>
+        <button className="min-h-11 rounded-lg bg-lime-accent px-4 font-bold text-forest-950" disabled={sending}>{sending?'Sending…':'Request updates'}</button>
+      </form>
+      {notice&&<p role="status" className="mt-3 text-sm">{notice}</p>}
     </section>
   </div>;
-};
+}

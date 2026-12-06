@@ -2,24 +2,23 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { sampleResources } from '../data/mockData';
+import type { ResourceItem } from '../types';
 import { BookOpen, Calendar, Download, ExternalLink, FileText, HardDrive, LockKeyhole, Share2 } from 'lucide-react';
 import { BookmarkButton } from '../components/library/BookmarkButton';
 
-export const ResourceDetailPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const resource = sampleResources.find((item) => item.id === id && Boolean(item.fileUrl));
+export const ResourceDetailPage: React.FC<{ id:string; resources:ResourceItem[] }> = ({id,resources}) => {
+  const resource = resources.find((item) => item.id === id && Boolean(item.fileUrl));
 
   if (!resource) return <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center gap-4 px-5 py-28 text-center">
     <BookOpen className="h-10 w-10 text-emerald-800" aria-hidden="true" /><h1 className="font-display text-2xl font-bold text-forest-950">Resource not found</h1><p className="text-body-grey">The requested resource is unavailable.</p><Link href="/publication/library" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-white">Back to library</Link>
   </div>;
 
+  const canPreview = Boolean(resource.fileUrl?.startsWith('/files/') && resource.fileType.toUpperCase() === 'PDF');
   const shareWhatsApp = () => {
     const message = encodeURIComponent(`${resource.title} — ${window.location.href}`);
     window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer');
   };
-  const related = sampleResources.filter((item) => item.id !== resource.id && Boolean(item.fileUrl) && (item.category === resource.category || item.yearOfStudy === resource.yearOfStudy)).slice(0, 3);
+  const related = resources.filter((item) => item.id !== resource.id && Boolean(item.fileUrl) && (item.category === resource.category || item.yearOfStudy === resource.yearOfStudy)).slice(0, 3);
   const fileAvailable = Boolean(resource.fileUrl) && resource.access !== 'Members only';
 
   return <div className="flex min-h-screen flex-col bg-surface">
@@ -28,10 +27,10 @@ export const ResourceDetailPage: React.FC = () => {
     <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:py-12">
       <div className="min-w-0">
         <section aria-labelledby="preview-heading">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Document preview</p><h2 id="preview-heading" className="mt-1 font-display text-xl font-bold text-forest-950">{resource.fileUrl ? 'In-browser PDF preview' : 'Preview unavailable'}</h2></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Document preview</p><h2 id="preview-heading" className="mt-1 font-display text-xl font-bold text-forest-950">{canPreview ? 'In-browser PDF preview' : 'Resource file'}</h2></div>
             {fileAvailable && resource.fileUrl && <a href={resource.fileUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-link-blue hover:underline"><ExternalLink className="h-4 w-4" aria-hidden="true" />Open PDF separately</a>}
           </div>
-          {fileAvailable && resource.fileUrl ? <iframe src={resource.fileUrl} title={`${resource.title} PDF preview`} loading="lazy" className="h-[70vh] min-h-[460px] w-full rounded-xl border border-outline bg-white sm:h-[78vh]" /> : <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-outline-strong bg-mint/40 p-8 text-center"><FileText className="h-10 w-10 text-emerald-800" aria-hidden="true" /><p className="mt-3 font-display font-bold text-forest-950">Document preview unavailable</p><p className="mt-2 max-w-md text-sm leading-6 text-body-grey">A downloadable document is not attached to this resource.</p></div>}
+          {canPreview && fileAvailable && resource.fileUrl ? <iframe src={resource.fileUrl} title={`${resource.title} PDF preview`} loading="lazy" className="h-[70vh] min-h-[460px] w-full rounded-xl border border-outline bg-white sm:h-[78vh]" /> : <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-outline-strong bg-mint/40 p-8 text-center"><FileText className="h-10 w-10 text-emerald-800" aria-hidden="true" /><p className="mt-3 font-display font-bold text-forest-950">Document preview unavailable</p><p className="mt-2 max-w-md text-sm leading-6 text-body-grey">{fileAvailable ? 'Use Open file to view the published document.' : 'A downloadable document is not attached to this resource.'}</p></div>}
         </section>
 
         <section aria-labelledby="related-title" className="mt-10">
@@ -55,7 +54,7 @@ export const ResourceDetailPage: React.FC = () => {
             <div className="flex justify-between gap-3 py-3 text-sm"><dt className="text-body-grey">Access</dt><dd className="flex items-center gap-1.5 text-right font-semibold text-forest-950">{resource.access === 'Members only' && <LockKeyhole className="h-4 w-4" aria-hidden="true" />}{resource.access || 'Not specified'}</dd></div>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
-            {fileAvailable && resource.fileUrl ? <a href={resource.fileUrl} download className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-bold text-white hover:bg-primary-hover"><Download className="h-4 w-4" aria-hidden="true" />Download</a> : <button type="button" disabled className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg border border-outline px-3 text-sm font-semibold text-body-grey opacity-70">{resource.access === 'Members only' ? 'Members only' : 'File unavailable'}</button>}
+            {fileAvailable && resource.fileUrl ? <a href={resource.fileUrl} download={canPreview||undefined} target={canPreview?undefined:"_blank"} rel={canPreview?undefined:"noopener noreferrer"} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-bold text-white hover:bg-primary-hover"><Download className="h-4 w-4" aria-hidden="true" />{canPreview?"Download":"Open file"}</a> : <button type="button" disabled className="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-lg border border-outline px-3 text-sm font-semibold text-body-grey opacity-70">{resource.access === 'Members only' ? 'Members only' : 'File unavailable'}</button>}
             <BookmarkButton resourceId={resource.id} />
           </div>
           <button type="button" onClick={shareWhatsApp} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-outline px-3 text-sm font-semibold text-forest-950 hover:bg-mint"><Share2 className="h-4 w-4" aria-hidden="true" />Share with WhatsApp</button>

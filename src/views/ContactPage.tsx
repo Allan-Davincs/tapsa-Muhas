@@ -1,5 +1,7 @@
 "use client";
 
+import { sendPortalForm } from '../lib/portal/forms';
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,26 +21,21 @@ export const ContactPage: React.FC = () => {
   const contactForm = useForm<ContactData>({ resolver: zodResolver(contactSchema), defaultValues: { name: '', email: '', subject: '', message: '', website: '' } });
   const feedbackForm = useForm<FeedbackData>({ resolver: zodResolver(feedbackSchema), defaultValues: { name: '', email: '', subject: '', message: '', rating: 0, website: '' } });
 
-  const contactSubmit = (data: ContactData) => {
-    if (data.website) { setToast({ message: 'The message could not be processed.', kind: 'error' }); return; }
-    const body = `Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`;
-    window.location.href = `mailto:tapsamuhas2019@gmail.com?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`;
-    contactForm.reset();
-    setToast({ message: 'Email draft prepared. Review it and press Send in your email app.', kind: 'success' });
+  const contactSubmit = async (data: ContactData) => {
+    try {
+      await sendPortalForm('contact', data);
+      contactForm.reset();
+      setToast({ message: 'Message received.', kind: 'success' });
+    } catch (error) { setToast({ message: (error as Error).message, kind: 'error' }); }
   };
 
-  const feedbackSubmit = (data: FeedbackData) => {
-    if (data.website) { setToast({ message: 'The feedback could not be processed.', kind: 'error' }); return; }
-    if (anonymous) {
-      setToast({ message: 'Anonymous feedback is not sent or stored yet because this site has no feedback backend. Please contact TAPSA directly.', kind: 'error' });
-      return;
-    }
-    const body = `Name: ${data.name || '(not provided)'}\nEmail: ${data.email || '(not provided)'}\nRating: ${data.rating}/5\n\n${data.message}`;
-    window.location.href = `mailto:tapsamuhas2019@gmail.com?subject=${encodeURIComponent(`Feedback: ${data.subject}`)}&body=${encodeURIComponent(body)}`;
-    feedbackForm.reset();
-    setToast({ message: 'Email draft prepared. Review it and press Send in your email app.', kind: 'success' });
+  const feedbackSubmit = async (data: FeedbackData) => {
+    try {
+      await sendPortalForm('feedback', { ...data, anonymous });
+      feedbackForm.reset();
+      setToast({ message: 'Feedback received.', kind: 'success' });
+    } catch (error) { setToast({ message: (error as Error).message, kind: 'error' }); }
   };
-
   return <div className="flex min-h-screen flex-col bg-surface">
     <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">Contact TAPSA MUHAS</h1></div>
     <section className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-12 lg:px-10">
@@ -48,12 +45,12 @@ export const ContactPage: React.FC = () => {
 
       <div className="space-y-5 lg:col-span-8"><div role="tablist" aria-label="Contact forms" className="flex flex-wrap gap-2 rounded-xl border border-outline bg-mint/50 p-1.5"><button role="tab" aria-selected={tab === 'contact'} type="button" onClick={() => setTab('contact')} className={`min-h-11 rounded-lg px-4 text-xs font-bold ${tab === 'contact' ? 'bg-forest-950 text-white' : 'text-body-grey'}`}>General inquiry</button><button role="tab" aria-selected={tab === 'feedback'} type="button" onClick={() => setTab('feedback')} className={`min-h-11 rounded-lg px-4 text-xs font-bold ${tab === 'feedback' ? 'bg-forest-950 text-white' : 'text-body-grey'}`}>Feedback</button></div>
 
-        {tab === 'contact' ? <form noValidate onSubmit={contactForm.handleSubmit(contactSubmit)} className="flex flex-col gap-5 rounded-2xl border border-outline bg-white p-6 sm:p-8"><div className="flex items-center gap-3 border-b border-outline pb-4"><Mail className="h-6 w-6 text-emerald-800" /><div><h2 className="font-display text-lg font-bold text-forest-950">Send a message</h2><p className="text-xs text-body-grey">This opens a draft in your email app; the website does not send or store it.</p></div></div><input aria-hidden="true" tabIndex={-1} autoComplete="off" className="pointer-events-none absolute -left-[10000px] h-px w-px" {...contactForm.register('website')} />
-          <div className="grid gap-4 sm:grid-cols-2"><FormField label="Your name" error={contactForm.formState.errors.name?.message}><input autoComplete="name" {...contactForm.register('name')} className="form-input" /></FormField><FormField label="Email address" error={contactForm.formState.errors.email?.message}><input type="email" autoComplete="email" {...contactForm.register('email')} className="form-input" /></FormField></div><FormField label="Subject" error={contactForm.formState.errors.subject?.message}><input {...contactForm.register('subject')} className="form-input" /></FormField><FormField label="Message" error={contactForm.formState.errors.message?.message}><textarea rows={5} {...contactForm.register('message')} className="form-input resize-y" /></FormField><div className="flex justify-end border-t border-outline pt-4"><button className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest-950 px-5 text-sm font-bold text-white"><Send className="h-4 w-4" />Prepare email</button></div>
-        </form> : <form noValidate onSubmit={feedbackForm.handleSubmit(feedbackSubmit)} className="flex flex-col gap-5 rounded-2xl border border-outline bg-white p-6 sm:p-8"><div className="flex items-center gap-3 border-b border-outline pb-4"><MessageSquare className="h-6 w-6 text-emerald-800" /><div><h2 className="font-display text-lg font-bold text-forest-950">Student feedback</h2><p className="text-xs text-body-grey">Anonymous feedback cannot be submitted until a private backend is configured.</p></div></div><input aria-hidden="true" tabIndex={-1} autoComplete="off" className="pointer-events-none absolute -left-[10000px] h-px w-px" {...feedbackForm.register('website')} />
+        {tab === 'contact' ? <form noValidate onSubmit={contactForm.handleSubmit(contactSubmit)} className="flex flex-col gap-5 rounded-2xl border border-outline bg-white p-6 sm:p-8"><div className="flex items-center gap-3 border-b border-outline pb-4"><Mail className="h-6 w-6 text-emerald-800" /><div><h2 className="font-display text-lg font-bold text-forest-950">Send a message</h2><p className="text-xs text-body-grey">Your message goes to the TAPSA admin inbox.</p></div></div><input aria-hidden="true" tabIndex={-1} autoComplete="off" className="pointer-events-none absolute -left-[10000px] h-px w-px" {...contactForm.register('website')} />
+          <div className="grid gap-4 sm:grid-cols-2"><FormField label="Your name" error={contactForm.formState.errors.name?.message}><input autoComplete="name" {...contactForm.register('name')} className="form-input" /></FormField><FormField label="Email address" error={contactForm.formState.errors.email?.message}><input type="email" autoComplete="email" {...contactForm.register('email')} className="form-input" /></FormField></div><FormField label="Subject" error={contactForm.formState.errors.subject?.message}><input {...contactForm.register('subject')} className="form-input" /></FormField><FormField label="Message" error={contactForm.formState.errors.message?.message}><textarea rows={5} {...contactForm.register('message')} className="form-input resize-y" /></FormField><div className="flex justify-end border-t border-outline pt-4"><button disabled={contactForm.formState.isSubmitting} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest-950 px-5 text-sm font-bold text-white"><Send className="h-4 w-4" />Send message</button></div>
+        </form> : <form noValidate onSubmit={feedbackForm.handleSubmit(feedbackSubmit)} className="flex flex-col gap-5 rounded-2xl border border-outline bg-white p-6 sm:p-8"><div className="flex items-center gap-3 border-b border-outline pb-4"><MessageSquare className="h-6 w-6 text-emerald-800" /><div><h2 className="font-display text-lg font-bold text-forest-950">Student feedback</h2><p className="text-xs text-body-grey">Choose whether to include your contact information.</p></div></div><input aria-hidden="true" tabIndex={-1} autoComplete="off" className="pointer-events-none absolute -left-[10000px] h-px w-px" {...feedbackForm.register('website')} />
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-forest-950"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="h-4 w-4 accent-emerald-800" />Submit anonymously</label>{!anonymous && <div className="grid gap-4 sm:grid-cols-2"><FormField label="Name (optional)" error={feedbackForm.formState.errors.name?.message}><input {...feedbackForm.register('name')} className="form-input" /></FormField><FormField label="Email (optional)" error={feedbackForm.formState.errors.email?.message}><input type="email" {...feedbackForm.register('email')} className="form-input" /></FormField></div>}
           <fieldset><legend className="text-xs font-bold text-forest-950">Rating</legend><div className="mt-2 flex gap-1">{[1,2,3,4,5].map((rating) => <label key={rating} className="relative grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-lg hover:bg-mint focus-within:ring-2 focus-within:ring-emerald-700"><input type="radio" value={rating} aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`} className="peer sr-only" {...feedbackForm.register('rating', { valueAsNumber: true })} /><Star aria-hidden="true" className={`pointer-events-none absolute h-6 w-6 ${Number(feedbackForm.watch('rating')) >= rating ? 'fill-gold-accent text-amber-600' : 'text-body-grey'} peer-focus-visible:rounded peer-focus-visible:outline peer-focus-visible:outline-2`} /><span className="sr-only">{rating} {rating === 1 ? 'star' : 'stars'}</span></label>)}</div>{feedbackForm.formState.errors.rating?.message && <p role="alert" className="mt-1 text-xs text-error">{feedbackForm.formState.errors.rating.message}</p>}</fieldset>
-          <FormField label="Subject" error={feedbackForm.formState.errors.subject?.message}><input {...feedbackForm.register('subject')} className="form-input" /></FormField><FormField label="Feedback" error={feedbackForm.formState.errors.message?.message}><textarea rows={5} {...feedbackForm.register('message')} className="form-input resize-y" /></FormField><p className="text-xs leading-5 text-body-grey">When not anonymous, submit prepares an email draft for your review. Anonymous submissions are not transmitted or saved.</p><div className="flex justify-end border-t border-outline pt-4"><button className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest-950 px-5 text-sm font-bold text-white"><Send className="h-4 w-4" />{anonymous ? 'Check feedback setup' : 'Prepare feedback email'}</button></div>
+          <FormField label="Subject" error={feedbackForm.formState.errors.subject?.message}><input {...feedbackForm.register('subject')} className="form-input" /></FormField><FormField label="Feedback" error={feedbackForm.formState.errors.message?.message}><textarea rows={5} {...feedbackForm.register('message')} className="form-input resize-y" /></FormField><p className="text-xs leading-5 text-body-grey">Anonymous feedback is saved without your name or email.</p><div className="flex justify-end border-t border-outline pt-4"><button disabled={feedbackForm.formState.isSubmitting} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest-950 px-5 text-sm font-bold text-white"><Send className="h-4 w-4" />Send feedback</button></div>
         </form>}
       </div>
     </section>

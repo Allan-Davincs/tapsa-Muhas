@@ -2,7 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BookOpen } from 'lucide-react';
-import { sampleResources } from '../data/mockData';
+import type { PublicNews, PublicEvent, PublicLeader } from '../lib/portal/public';
+import type { ResourceItem } from '../types';
 import { HeroSlideshow } from '../components/home/HeroSlideshow';
 import { HomeMotionBackdrop } from '../components/home/HomeMotion';
 import { ScrollReveal } from '../components/home/ScrollReveal';
@@ -39,9 +40,9 @@ function SectionTitle({ eyebrow, title, detail }: { eyebrow: string; title: stri
   </div>;
 }
 
-export const HomePage: React.FC = () => {
-  const libraryResources = sampleResources.filter((resource) => Boolean(resource.fileUrl));
-
+export function HomePage({ news, events, resources, leaders }: {
+  news: PublicNews[]; events: PublicEvent[]; resources: ResourceItem[]; leaders: PublicLeader[];
+}) {
   return (
     <div className="flex min-h-screen flex-col">
       <HeroSlideshow />
@@ -70,7 +71,12 @@ export const HomePage: React.FC = () => {
                 <SectionTitle eyebrow="Chapter bulletin" title="News & updates" detail="Official updates will appear here when published." />
                 <Link href="/news" className="mb-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">All news</Link>
               </div>
-              <div className="home-panel p-6 text-sm text-emerald-50/85">No updates have been published yet.</div>
+              {news.length ? <div className="grid gap-4 sm:grid-cols-3">{news.map(item=>(
+                <Link key={item.slug} href={'/news/'+item.slug} className="home-panel block p-5 hover:underline">
+                  <p className="text-xs font-semibold text-lime-accent">{item.category}</p>
+                  <h3 className="mt-2 font-display text-lg font-bold">{item.title}</h3>
+                </Link>
+              ))}</div> : <div className="home-panel p-6 text-sm text-emerald-50/85">No updates have been published yet.</div>}
             </ScrollReveal>
           </div>
         </section>
@@ -93,7 +99,7 @@ export const HomePage: React.FC = () => {
                 <Link href="/publication/library" className="mb-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Browse library</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {libraryResources.map((resource) => (
+                {resources.map((resource) => (
                   <Link key={resource.id} href={`/publication/library/${resource.id}`} className="group flex min-h-48 flex-col home-panel p-5 transition-colors hover:border-emerald-300 hover:bg-emerald-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <BookOpen className="h-5 w-5 text-lime-accent" aria-hidden="true" />
@@ -144,10 +150,17 @@ export const HomePage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
             <ScrollReveal>
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <SectionTitle eyebrow="TAPSA MUHAS" title="Leadership" detail="Current committee details will be posted here once confirmed." />
+                <SectionTitle eyebrow="TAPSA MUHAS" title="Leadership"  />
                 <Link href="/about/leadership" className="mb-4 inline-flex min-h-11 items-center font-semibold text-lime-accent hover:underline">Full directory</Link>
               </div>
-              <div className="home-panel p-6 text-sm text-emerald-50/85">Committee roster is being updated.</div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{leaders.map(leader=>(
+                <article key={leader.id} className="home-panel overflow-hidden">
+                  <div className="relative aspect-[4/3] bg-forest-900">
+                    <Image src={leader.image} alt={leader.role+" portrait"} fill unoptimized={leader.image.startsWith("https:")} sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-top" />
+                  </div>
+                  <div className="p-4"><h3 className="font-bold">{leader.name||leader.role}</h3>{leader.name&&<p className="text-xs text-emerald-50/85">{leader.role}</p>}</div>
+                </article>
+              ))}</div>
             </ScrollReveal>
           </div>
         </section>

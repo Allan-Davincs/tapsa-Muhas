@@ -1,3 +1,5 @@
-import { AdminMembersPage } from "../../../../src/views/admin/AdminMembersPage";
+import { AdminWorkspace } from '../../../../src/views/admin/AdminWorkspace';
 
-export default AdminMembersPage;
+export default function Page() {
+  return <AdminWorkspace screen="members" />;
+}

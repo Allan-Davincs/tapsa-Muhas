@@ -1,3 +1,5 @@
-import { AdminNewsPage } from "../../../../src/views/admin/AdminNewsPage";
+import { AdminWorkspace } from '../../../../src/views/admin/AdminWorkspace';
 
-export default AdminNewsPage;
+export default function Page() {
+  return <AdminWorkspace screen="news" />;
+}

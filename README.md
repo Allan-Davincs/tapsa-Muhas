@@ -59,13 +59,22 @@ The console admits only the verified Google account `tapsamuhas2019@gmail.com`.
 
 1. In Google Cloud, create a Web application OAuth client and add the callback URL shown in **Supabase → Authentication → Sign In / Providers → Google** to its authorized redirect URIs.
 2. Enable the Google provider in Supabase and enter that Google client ID and client secret. In Google testing mode, add the approved account as a test user.
-3. In **Supabase → Authentication → URL Configuration**, add `http://localhost:3000/console-x/auth/callback` for local development and the corresponding HTTPS URL for production.
+3. In **Supabase → Authentication → URL Configuration**, set **Site URL** to https://tapsamuhas.org. Add https://tapsamuhas.org/console-x/auth/callback under **Redirect URLs**. For local development, add http://localhost:3000/console-x/auth/callback separately.
 4. In the app environment, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or the existing `SUPABASE_ANON_KEY`), `TAPSA_ADMIN_AUTH_ENABLED=true`, and `TAPSA_ADMIN_SESSION_SECRET` (64 random hex characters). Set `TAPSA_ADMIN_ORIGIN` to the public origin in production if a reverse proxy uses an internal origin.
-5. For Vercel, save the variables in the **Production** environment and redeploy. Use `TAPSA_ADMIN_ORIGIN=https://www.tapsamuhas.org` for the live site. The console sign-in page lists missing or invalid settings by name.
+5. For Vercel, set TAPSA_ADMIN_ORIGIN=https://tapsamuhas.org in the **Production** environment and redeploy. The browser, Vercel setting, and Supabase redirect URL must use the same domain. Supabase can fall back to its Site URL when the requested callback is missing from its allowlist.
 
 6. Visit `/console-x`, choose **Sign in with Google**, and verify the allowed account can enter, another account is denied, and signing out locks the console again.
 
 R2 and direct database credentials are used separately from Google sign-in. Admin screens currently show sample records, and updates are local to the preview.
+
+## Portal data, student forms, and Google Drive
+
+1. Apply the SQL in [the portal data migration](supabase/migrations/20261206000100_portal_data.sql) from the Supabase SQL Editor or your normal migration workflow. The migration creates separate content, student inbox, and audit tables. Browser roles cannot access these tables or call their write functions directly.
+2. Set the server-only SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) and SUPABASE_URL in the deployment. Keep the existing Google sign-in and session secret settings. Admin pages use real records and show a setup message if the schema is missing.
+3. Enable Google Drive API in Google Cloud. Give a service account Viewer access to the one folder of approved resources. Set GOOGLE_DRIVE_FOLDER_ID, GOOGLE_DRIVE_CLIENT_EMAIL, and GOOGLE_DRIVE_PRIVATE_KEY on the server. In Console → Media → Add resource, select Browse Google Drive. Publishing keeps the existing Drive sharing permissions; check that recipients can open a file before publishing it. Student submissions are stored in Supabase, not sent to Google Drive.
+4. Sign in through /console-x/login, submit a test form, confirm it appears in Student inbox, then change its review state and verify the Admin activity entry. Draft and archived content stays out of public collections.
+
+The four supplied leadership portraits have role labels. Publish verified names and term details from the Leadership editor. The supplied constitution and TAPSA Day album remain available as static references.
 
 ## Progress Log
 

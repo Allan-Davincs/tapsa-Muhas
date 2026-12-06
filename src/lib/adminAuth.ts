@@ -83,20 +83,24 @@ export async function createConsoleGrant(identity: ConsoleIdentity) {
   return `${expires}.${Array.from(signature, (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export async function hasConsoleAccess(client: ConsoleClient | null, grant?: string) {
-  if (!client || !grant) return false;
+export async function verifyConsoleIdentity(client: ConsoleClient | null, grant?: string) {
+  if (!client || !grant) return null;
   const format = /^(\d{1,12})\.([a-f0-9]{64})$/.exec(grant);
-  if (!format) return false;
+  if (!format) return null;
   const expires = Number(format[1]);
-  if (expires <= Math.floor(Date.now() / 1000)) return false;
+  if (expires <= Math.floor(Date.now() / 1000)) return null;
 
   try {
     const key = await signingKey();
     const identity = await getConsoleIdentity(client);
-    if (!key || !identity) return false;
+    if (!key || !identity) return null;
     const signature = Uint8Array.from(format[2].match(/../g) ?? [], (pair) => parseInt(pair, 16));
-    return await crypto.subtle.verify('HMAC', key, signature, grantPayload(identity, expires));
+    const allowed = await crypto.subtle.verify('HMAC', key, signature, grantPayload(identity, expires));
+    return allowed ? identity : null;
   } catch {
-    return false;
+    return null;
   }
+}
+export async function hasConsoleAccess(client: ConsoleClient | null, grant?: string) {
+  return Boolean(await verifyConsoleIdentity(client, grant));
 }

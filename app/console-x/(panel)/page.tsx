@@ -1,3 +1,5 @@
-import { AdminDashboardPage } from "../../../src/views/admin/AdminDashboardPage";
+import { AdminWorkspace } from '../../../src/views/admin/AdminWorkspace';
 
-export default AdminDashboardPage;
+export default function Page() {
+  return <AdminWorkspace screen="overview" />;
+}

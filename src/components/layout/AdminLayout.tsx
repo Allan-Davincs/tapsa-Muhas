@@ -7,7 +7,9 @@ const pages = [
   { path: '/news', label: 'News' },
   { path: '/media', label: 'Media' },
   { path: '/members', label: 'Members' },
-  { path: '/leadership', label: 'Leadership & feedback' },
+  { path: '/leadership', label: 'Leadership' },
+  { path: '/inbox', label: 'Student inbox' },
+  { path: '/audit', label: 'Admin activity' },
 ];
 
 export function AdminLayout({ children }: PropsWithChildren) {
@@ -27,7 +29,6 @@ export function AdminLayout({ children }: PropsWithChildren) {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-9">
-        <p className="mb-6 rounded-lg border border-outline bg-white px-4 py-3 text-sm text-body-grey">This console uses sample data. Changes are limited to this preview.</p>
         {children}
       </main>
     </div>

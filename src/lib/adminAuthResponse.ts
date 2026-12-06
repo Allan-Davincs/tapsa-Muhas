@@ -1,13 +1,23 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { consoleCookieOptions, createConsoleClient, isConsoleCookie } from './adminAuth';
 
+const productionOrigins = new Set(['https://tapsamuhas.org', 'https://www.tapsamuhas.org']);
+
 export function consoleOrigin(request: NextRequest) {
+  const requestOrigin = request.nextUrl.origin;
   const configuredOrigin = process.env.TAPSA_ADMIN_ORIGIN?.trim();
   if (configuredOrigin && URL.canParse(configuredOrigin)) {
     const url = new URL(configuredOrigin);
-    if (['http:', 'https:'].includes(url.protocol)) return url.origin;
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.origin;
   }
-  return request.nextUrl.origin;
+  return requestOrigin;
+}
+
+export function canonicalConsoleLoginOrigin(request: NextRequest) {
+  const received = request.nextUrl.origin;
+  const canonical = consoleOrigin(request);
+  if (received === canonical || !productionOrigins.has(received) || !productionOrigins.has(canonical)) return null;
+  return canonical;
 }
 
 export function noStoreConsole(response: NextResponse, referrerPolicy: 'no-referrer' | 'same-origin' = 'no-referrer') {

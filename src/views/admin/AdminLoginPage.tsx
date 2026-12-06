@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LockKeyhole } from 'lucide-react';
-import { consoleEmail, consolePath } from '../../lib/adminAuth';
+import { consolePath } from '../../lib/adminAuth';
 
 function getErrorMessage(error?: string) {
   switch (error) {
@@ -19,7 +19,7 @@ export function AdminLoginPage({ setupIssues, error }: { setupIssues: string[]; 
       <section aria-labelledby="console-title" className="w-full max-w-md rounded-2xl border border-emerald-200/25 bg-forest-950/75 p-6 text-white shadow-[0_20px_65px_rgba(0,18,10,.35)] sm:p-8">
         <LockKeyhole className="size-7 text-lime-accent" aria-hidden="true" />
         <h1 id="console-title" className="mt-4 font-display text-2xl font-extrabold text-white">TAPSA MUHAS Console</h1>
-        <p className="mt-2 break-words text-sm leading-6 text-emerald-50/85">Sign in with {consoleEmail} to continue.</p>
+        <p className="mt-2 break-words text-sm leading-6 text-emerald-50/85">Use your approved Google account to continue.</p>
         {message && <p role="alert" className="mt-4 rounded-lg border border-amber-700/20 bg-amber-50 p-3 text-sm text-amber-950">{message}</p>}
         {setupIssues.length === 0 ? (
           <form action={`${consolePath}/auth/google`} method="post" className="mt-6">

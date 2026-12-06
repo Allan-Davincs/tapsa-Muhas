@@ -61,7 +61,6 @@ export function Footer({ showMotionSetting = false }: { showMotionSetting?: bool
           <p>© {new Date().getFullYear()} TAPSA MUHAS Chapter</p>
           <div className="flex flex-wrap items-center gap-x-5">
             <Link href="/contact" className={footerLink}>Contact page</Link>
-            <Link href="/console-x" className={footerLink}>Admin access</Link>
             {showMotionSetting && !reducedMotion && (
               <button type="button" className={`${footerLink} aria-pressed:font-bold aria-pressed:text-lime-accent`} aria-pressed={paused} onClick={toggleMotion}>
                 Reduce motion

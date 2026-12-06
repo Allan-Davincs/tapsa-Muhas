@@ -1,3 +1,5 @@
-import { AdminMediaPage } from "../../../../src/views/admin/AdminMediaPage";
+import { AdminWorkspace } from '../../../../src/views/admin/AdminWorkspace';
 
-export default AdminMediaPage;
+export default function Page() {
+  return <AdminWorkspace screen="media" />;
+}
