@@ -53,7 +53,6 @@ export const AboutPage: React.FC = () => {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[11px] leading-4 text-[var(--step-mute,#475569)]">MUHAS chapter history: chapter-specific milestones are to be provided by TAPSA MUHAS.</p>
         </div>
       ),
     },
@@ -131,10 +130,6 @@ export const AboutPage: React.FC = () => {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 rounded-lg bg-mint p-4 text-sm leading-6 text-body-grey">
-              MUHAS chapter history: chapter-specific milestones and dates are to be provided by TAPSA MUHAS.
-            </p>
-            <p className="mt-3 text-xs leading-5 text-body-grey">National milestones transcribed from the TAPSA Constitution (2021, revised 2025).</p>
           </section>
 
           <section id="vision-mission" aria-labelledby="mobile-vision-mission-title" className="scroll-mt-24 rounded-2xl border border-white/70 bg-white/95 p-5 shadow-[0_16px_45px_rgba(5,46,22,.3)] backdrop-blur-md">
@@ -148,7 +143,6 @@ export const AboutPage: React.FC = () => {
               <h3 className="font-display text-lg font-bold text-forest-950">Mission</h3>
               <p className="mt-2 text-sm leading-6 text-body-grey">“To promote love and respect for learning, the pursuit of truth, and to ensure that every student understands his/her responsibility to educate himself/herself to the best of his/her capabilities and to search knowledge for the betterment of mankind and in so doing cherish and promote academic freedom.”</p>
             </article>
-            <p className="mt-4 text-xs leading-5 text-body-grey">Source: national TAPSA Constitution, Article 1. A separate MUHAS chapter adaptation has not been supplied.</p>
           </section>
 
           <section id="objectives" aria-labelledby="mobile-objectives-title" className="scroll-mt-24 rounded-2xl border border-white/70 bg-white/95 p-5 shadow-[0_16px_45px_rgba(5,46,22,.3)] backdrop-blur-md">
