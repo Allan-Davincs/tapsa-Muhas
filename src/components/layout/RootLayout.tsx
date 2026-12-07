@@ -55,7 +55,7 @@ export const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
       <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 flex flex-col focus:outline-none">
         <div key={pathname} className="page-transition">{children}</div>
       </main>
-      {!isAboutPage && <Footer showMotionSetting={isHome} />}
+      {!isAboutPage && <Footer />}
     </div>
     </HomeMotionProvider>
   );

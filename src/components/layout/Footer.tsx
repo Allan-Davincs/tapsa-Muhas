@@ -14,8 +14,8 @@ const columns = [
 
 const footerLink = 'inline-flex min-h-10 items-center rounded text-sm text-emerald-50/85 hover:text-lime-accent focus-visible:outline-lime-accent';
 
-export function Footer({ showMotionSetting = false }: { showMotionSetting?: boolean }) {
-  const { paused, reducedMotion, toggleMotion } = useHomeMotion();
+export function Footer() {
+  const { paused } = useHomeMotion();
 
   return (
     <footer data-paused={paused} className="portal-footer relative z-10 isolate overflow-hidden bg-forest-950 text-white">
@@ -61,11 +61,6 @@ export function Footer({ showMotionSetting = false }: { showMotionSetting?: bool
           <p>© {new Date().getFullYear()} TAPSA MUHAS Chapter</p>
           <div className="flex flex-wrap items-center gap-x-5">
             <Link href="/contact" className={footerLink}>Contact page</Link>
-            {showMotionSetting && !reducedMotion && (
-              <button type="button" className={`${footerLink} aria-pressed:font-bold aria-pressed:text-lime-accent`} aria-pressed={paused} onClick={toggleMotion}>
-                Reduce motion
-              </button>
-            )}
           </div>
         </div>
       </div>
