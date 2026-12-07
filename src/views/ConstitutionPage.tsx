@@ -95,9 +95,6 @@ export const ConstitutionPage: React.FC = () => {
         </aside>
 
         <div className="constitution-document min-w-0">
-          <div className="mb-5 rounded-xl border border-dashed border-outline-strong bg-mint/40 p-4 text-sm leading-6 text-body-grey">
-            Article headings below are taken from the supplied PDF. Expand an entry to jump to the official text in the PDF viewer. Use the PDF viewer’s search for full-text searches.
-          </div>
           <div className="space-y-3">
             {filteredArticles.map((article) => <details key={article.id} id={article.id} className="constitution-article scroll-mt-24 rounded-xl border border-outline bg-white open:border-emerald-500 open:bg-mint/25">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-display font-bold text-forest-950 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-5">
