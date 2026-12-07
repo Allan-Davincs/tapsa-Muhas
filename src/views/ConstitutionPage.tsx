@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Download, ExternalLink, FileText, Printer, Search } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, FileText, Search } from 'lucide-react';
 
 const constitutionPdf = '/files/constitution.pdf';
 const articles = [
@@ -59,8 +59,6 @@ export const ConstitutionPage: React.FC = () => {
     return () => observer.disconnect();
   }, [filteredArticles]);
 
-  const printDocument = () => window.print();
-
   return (
     <div className="constitution-page flex min-h-screen flex-col bg-surface">
       <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-8"><h1 className="font-display text-3xl font-semibold tracking-tight text-forest-950">TAPSA Constitution</h1></div>
@@ -77,7 +75,6 @@ export const ConstitutionPage: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             <a href={constitutionPdf} download className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover"><Download className="h-4 w-4" aria-hidden="true" />Download PDF</a>
             <a href={constitutionPdf} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline bg-white px-4 text-sm font-bold text-forest-950 hover:bg-mint"><ExternalLink className="h-4 w-4" aria-hidden="true" />Open PDF</a>
-            <button type="button" onClick={printDocument} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-outline bg-white px-4 text-sm font-bold text-forest-950 hover:bg-mint"><Printer className="h-4 w-4" aria-hidden="true" />Print page</button>
           </div>
         </div>
       </section>
